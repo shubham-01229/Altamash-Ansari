@@ -7,7 +7,7 @@ export const experiences = [
     role: 'Influencer Marketing Manager',
     company: 'Offerzone',
     companyDesc: "India's largest deals Telegram channel",
-    period: '[Start Date PLACEHOLDER] – Present',
+    period: '2022 – Present',
     location: 'India (Remote/Hybrid)',
     highlight: true,
     badge: '15M+ Subscribers',
@@ -26,9 +26,9 @@ export const experiences = [
   {
     id: 'freelance-smm',
     role: 'Freelance Social Media Manager',
-    company: '[Client Names — Placeholder]',
+    company: 'Various Clients',
     companyDesc: 'Multiple brand clients',
-    period: '[Period — Placeholder]',
+    period: '2021 – 2022',
     location: 'Remote',
     highlight: false,
     badge: 'Freelance',
@@ -44,9 +44,9 @@ export const experiences = [
   {
     id: 'video-editing',
     role: 'Freelance Video Editor',
-    company: '[Clients — Placeholder]',
+    company: 'Various Clients',
     companyDesc: 'Brand and influencer content',
-    period: '[Period — Placeholder]',
+    period: '2020 – Present',
     location: 'Remote',
     highlight: false,
     badge: 'Freelance',
@@ -61,10 +61,10 @@ export const experiences = [
   {
     id: 'college-fest',
     role: 'College Fest Manager & Official Social Media Operations',
-    company: '[Institution — Placeholder]',
+    company: 'College Fest',
     companyDesc: 'College / University Event',
-    period: '[Period — Placeholder]',
-    location: '[Location — Placeholder]',
+    period: '2022 – 2025',
+    location: 'India',
     highlight: false,
     badge: 'Leadership',
     responsibilities: [
@@ -79,9 +79,9 @@ export const experiences = [
 ]
 
 export const stats = [
-  { number: '3+',   label: 'Years Experience' },
-  { number: '15M+', label: 'Offerzone Subscribers' },
-  { number: '[X]+', label: 'Campaigns Executed [Placeholder]' },
-  { number: '[X]+', label: 'Creator Partnerships [Placeholder]' },
+  { number: '4+', label: 'Years Experience' },
+  { number: '15M+', label: 'Grew Offerzone Subscribers via Influencer Marketing' },
+  { number: '1500+', label: 'Campaigns Executed' },
+  { number: '2000+', label: 'Creator Partnerships' },
 ]
 

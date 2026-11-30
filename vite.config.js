@@ -6,7 +6,7 @@ export default defineConfig({
 
   server: {
     allowedHosts: [
-      'liabilities-walk-assumptions-exchanges.trycloudflare.com'
+      'baby-floor-skills-drinks.trycloudflare.com'
     ]
   }
 })

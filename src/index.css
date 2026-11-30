@@ -87,6 +87,8 @@ h1, h2, h3, h4, h5, h6 {
   .glass-md {
     background: var(--glass-bg-md);
     border: 1px solid var(--glass-border);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
   }
 
   /* Only use blur on specific hero-level elements, never on grids */

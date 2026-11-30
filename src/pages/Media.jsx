@@ -188,6 +188,7 @@ function CylinderCard({ video, angle, radius, isActive, onClick }) {
         marginTop: '-93px',
         transform: `rotateY(${angle}deg) translateZ(${radius}px)`,
         transformStyle: 'preserve-3d',
+        backfaceVisibility: 'hidden',
         transition: 'transform 0.4s ease',
       }}
       onClick={onClick}
@@ -262,29 +263,16 @@ function VideoCard({ video, onPlay }) {
           </div>
         </div>
 
-        {/* Card Info */}
-        <div className="flex flex-col gap-2 p-3 sm:p-4">
-          <div className="flex flex-wrap gap-1.5">
-            {video.tags.map((tag) => (
-              <span
-                key={tag}
-                className="font-heading text-[9px] font-semibold tracking-widest uppercase text-ice-cyan bg-white/5 border border-white/10 rounded-full px-2.5 py-0.5"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-
-          <h3 className="font-heading font-bold text-white text-sm leading-snug group-hover:text-primary transition-colors duration-200">
-            {video.title}
-          </h3>
-
-          {/* Instagram handle link */}
+        {/* Creator name + Instagram handle only */}
+        <div className="flex items-center justify-between gap-2 p-3 sm:p-4">
+          <span className="font-heading font-semibold text-white text-xs truncate">
+            {video.creator}
+          </span>
           <a
             href={`https://www.instagram.com/${video.instagramHandle}/`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-white/50 hover:text-pink-400 transition-colors mt-auto"
+            className="flex items-center gap-1.5 text-white/50 hover:text-pink-400 transition-colors shrink-0"
             onClick={(e) => e.stopPropagation()}
           >
             <Instagram size={12} className="text-pink-400/70" />
@@ -307,8 +295,11 @@ function VideoModal({ video, onClose, onPrev, onNext, hasPrev, hasNext }) {
   const [muted, setMuted] = useState(false)
   const [progress, setProgress] = useState(0)
   const [duration, setDuration] = useState(0)
+  const [skipAnim, setSkipAnim] = useState(null) // 'left' | 'right' | null
+  const lastTapRef = useRef({ time: 0, side: null })
+  const scrubbing = useRef(false)
 
-  // Auto-play on open / video change, clean up previous audio
+  // Auto-play on open / video change — fixed cleanup (no src removal)
   useEffect(() => {
     setPlaying(false)
     setProgress(0)
@@ -316,21 +307,20 @@ function VideoModal({ video, onClose, onPrev, onNext, hasPrev, hasNext }) {
     setMuted(false)
 
     const vid = videoRef.current
-    if (vid) {
-      // Force reload and play
-      vid.load()
-      const playWhenReady = () => {
-        vid.play()
-          .then(() => setPlaying(true))
-          .catch(() => { })
-      }
-      vid.addEventListener('canplay', playWhenReady, { once: true })
+    if (!vid) return
 
-      return () => {
-        vid.removeEventListener('canplay', playWhenReady)
+    // Small delay to let React update the src prop first
+    const timer = setTimeout(() => {
+      vid.play()
+        .then(() => setPlaying(true))
+        .catch(() => {})
+    }, 150)
+
+    return () => {
+      clearTimeout(timer)
+      if (vid) {
         vid.pause()
-        vid.removeAttribute('src')
-        vid.load()
+        vid.currentTime = 0
       }
     }
   }, [video.id])
@@ -368,9 +358,56 @@ function VideoModal({ video, onClose, onPrev, onNext, hasPrev, hasNext }) {
 
   const seek = (e) => {
     const bar = e.currentTarget.getBoundingClientRect()
-    const pct = (e.clientX - bar.left) / bar.width
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX
+    const pct = Math.max(0, Math.min(1, (clientX - bar.left) / bar.width))
     if (videoRef.current) {
       videoRef.current.currentTime = pct * videoRef.current.duration
+    }
+  }
+
+  // Touch scrub on progress bar
+  const handleBarTouchStart = (e) => {
+    scrubbing.current = true
+    seek(e)
+  }
+  const handleBarTouchMove = (e) => {
+    if (scrubbing.current) seek(e)
+  }
+  const handleBarTouchEnd = () => {
+    scrubbing.current = false
+  }
+
+  // Double-tap to skip 5s
+  const handleVideoTap = (e) => {
+    e.stopPropagation()
+    const vid = videoRef.current
+    if (!vid) return
+
+    const rect = e.currentTarget.getBoundingClientRect()
+    const clientX = e.touches ? e.changedTouches[0].clientX : e.clientX
+    const tapX = clientX - rect.left
+    const side = tapX < rect.width / 2 ? 'left' : 'right'
+    const now = Date.now()
+
+    if (now - lastTapRef.current.time < 350 && lastTapRef.current.side === side) {
+      // Double tap detected
+      if (side === 'left') {
+        vid.currentTime = Math.max(0, vid.currentTime - 5)
+        setSkipAnim('left')
+      } else {
+        vid.currentTime = Math.min(vid.duration, vid.currentTime + 5)
+        setSkipAnim('right')
+      }
+      setTimeout(() => setSkipAnim(null), 600)
+      lastTapRef.current = { time: 0, side: null }
+    } else {
+      lastTapRef.current = { time: now, side }
+      // Single tap = toggle play (with delay to detect double tap)
+      setTimeout(() => {
+        if (lastTapRef.current.time === now) {
+          togglePlay()
+        }
+      }, 350)
     }
   }
 
@@ -445,13 +482,39 @@ function VideoModal({ video, onClose, onPrev, onNext, hasPrev, hasNext }) {
               if (videoRef.current) setDuration(videoRef.current.duration)
             }}
             onEnded={() => setPlaying(false)}
-            onClick={togglePlay}
           />
+
+          {/* Double-tap zones overlay */}
+          <div
+            className="absolute inset-0 z-10 flex"
+            onClick={handleVideoTap}
+            onTouchEnd={handleVideoTap}
+          >
+            {/* Left half — skip back */}
+            <div className="w-1/2 h-full flex items-center justify-center">
+              {skipAnim === 'left' && (
+                <div className="animate-ping text-white/80 font-heading font-bold text-sm bg-black/40 rounded-full px-3 py-1.5">
+                  -5s
+                </div>
+              )}
+            </div>
+            {/* Right half — skip forward */}
+            <div className="w-1/2 h-full flex items-center justify-center">
+              {skipAnim === 'right' && (
+                <div className="animate-ping text-white/80 font-heading font-bold text-sm bg-black/40 rounded-full px-3 py-1.5">
+                  +5s
+                </div>
+              )}
+            </div>
+          </div>
 
           <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4">
             <div
-              className="w-full h-1 bg-white/20 rounded-full mb-3 cursor-pointer group/bar"
+              className="w-full h-2 bg-white/20 rounded-full mb-3 cursor-pointer group/bar touch-none"
               onClick={seek}
+              onTouchStart={handleBarTouchStart}
+              onTouchMove={handleBarTouchMove}
+              onTouchEnd={handleBarTouchEnd}
             >
               <div
                 className="h-full bg-primary rounded-full relative group-hover/bar:h-1.5 transition-all"
@@ -496,9 +559,9 @@ function VideoModal({ video, onClose, onPrev, onNext, hasPrev, hasNext }) {
         <div className="glass border border-white/10 rounded-2xl mt-3 px-5 py-3 flex items-center gap-4">
           <CreatorAvatar handle={video.instagramHandle} name={video.creator} size={28} />
           <div className="flex-1 min-w-0">
-            <h3 className="font-heading font-bold text-white text-sm truncate">
-              {video.title}
-            </h3>
+            <span className="font-heading font-bold text-white text-sm truncate block">
+              {video.creator}
+            </span>
             <a
               href={`https://www.instagram.com/${video.instagramHandle}/`}
               target="_blank"
@@ -508,16 +571,6 @@ function VideoModal({ video, onClose, onPrev, onNext, hasPrev, hasNext }) {
               <Instagram size={10} className="text-pink-400/70" />
               @{video.instagramHandle}
             </a>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            {video.tags.map((tag) => (
-              <span
-                key={tag}
-                className="font-heading text-[9px] font-bold tracking-widest uppercase text-ice-cyan bg-white/5 border border-white/10 rounded-full px-2.5 py-1 hidden md:inline-flex"
-              >
-                {tag}
-              </span>
-            ))}
           </div>
         </div>
 
@@ -580,26 +633,16 @@ export default function Media() {
 
         {/* —— STATS STRIP —— */}
         <motion.div
-          className="flex flex-wrap justify-center gap-2 sm:gap-3"
+          className="flex justify-center"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
         >
-          {[
-            { label: `${allVideos.length}+ Campaign Videos` },
-            { label: 'Top Indian Creators' },
-            { label: 'Offerzone × Partner Brands' },
-            { label: '15M+ Subscriber Reach' },
-          ].map(({ label }) => (
-            <div
-              key={label}
-              className="glass border border-white/10 rounded-full px-3 sm:px-5 py-2 sm:py-2.5"
-            >
-              <span className="font-heading font-semibold text-white/80 text-xs sm:text-sm">
-                {label}
-              </span>
-            </div>
-          ))}
+          <div className="glass border border-white/10 rounded-full px-5 sm:px-8 py-2.5 sm:py-3">
+            <span className="font-heading font-semibold text-white/80 text-xs sm:text-sm">
+              Offerzone × Top Indian Creators
+            </span>
+          </div>
         </motion.div>
 
         {/* —— 3D CYLINDER CAROUSEL —— */}
@@ -660,54 +703,6 @@ export default function Media() {
               </PrimaryButton>
             </div>
           )}
-        </section>
-
-        {/* —— CREATOR ROSTER —— */}
-        <section>
-          <SectionHeading
-            overline="Creator Network"
-            heading="Creators Collaborated With"
-            subtitle="A growing network of top Indian influencers across entertainment, lifestyle, and tech."
-            align="center"
-            className="mb-8"
-          />
-          <motion.div
-            className="flex flex-wrap justify-center gap-2 sm:gap-3"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.1 }}
-            variants={staggerContainer}
-          >
-            {[
-              { name: 'Jannat Zubair', handle: 'jannatzubair29' },
-              { name: 'Elvish Yadav', handle: 'elvish_yadav' },
-              { name: 'Faisu (Mr. Faisu)', handle: 'mr_faisu_07' },
-              { name: 'Aman Sharma', handle: 'amansharma_0000' },
-              { name: 'Shivam Malik', handle: 'shivammalik09' },
-              { name: 'Kuldeep Singhania', handle: 'thekuldeepsinghania' },
-              { name: 'Kataria', handle: 'corrupt_tuber' },
-              { name: 'Nazim Ahmed', handle: 'nazim4hmed' },
-              { name: 'Zayn', handle: 'round2hell' },
-              { name: 'Sajid Shaikh', handle: 'its_sajid_shaikh' },
-              { name: 'Rajat', handle: 'rajat_9629' },
-              { name: 'JJ Mobile World', handle: 'jj_mobile_world' },
-              { name: 'A2 Motivation', handle: 'arvind.aroraj' },
-            ].map((creator, i) => (
-              <motion.div key={creator.name} variants={fadeUp} custom={i * 0.04}>
-                <a
-                  href={`https://www.instagram.com/${creator.handle}/`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="glass border border-white/10 rounded-full px-3 sm:px-4 py-1.5 sm:py-2 flex items-center gap-2 hover:border-pink-400/30 hover:bg-pink-400/5 transition-all duration-200"
-                >
-                  <CreatorAvatar handle={creator.handle} name={creator.name} size={20} />
-                  <span className="font-heading font-semibold text-white/70 text-[11px] sm:text-xs hover:text-white transition-colors">
-                    {creator.name}
-                  </span>
-                </a>
-              </motion.div>
-            ))}
-          </motion.div>
         </section>
 
         {/* —— WORK WITH ME CTA —— */}

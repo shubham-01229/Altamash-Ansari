@@ -104,7 +104,7 @@ export default function About() {
               custom={0.2}
               className="font-body text-white/75 text-base sm:text-lg md:text-xl leading-relaxed max-w-2xl mx-auto"
             >
-              Influencer Marketing Expert with 3+ years of building creator ecosystems, driving high-ROI campaigns, and turning digital attention into measurable commercial growth.
+              Influencer Marketing Expert with 4+ years of building creator ecosystems, driving high-ROI campaigns, and turning digital attention into measurable commercial growth.
             </motion.p>
           </motion.div>
         </section>
@@ -122,7 +122,7 @@ export default function About() {
             >
               <div className="space-y-4">
                 <p className="font-body text-white/80 text-base md:text-lg leading-relaxed">
-                  I'm <strong className="text-white font-semibold">Altamash Ansari</strong> — an Influencer Marketing Expert with over 3 years of hands-on experience bridging the gap between ambitious brands and trusted digital creators. My focus is on turning creator collaborations from unpredictable expenses into predictable, high-performing revenue drivers.
+                  I'm <strong className="text-white font-semibold">Altamash Ansari</strong> — an Influencer Marketing Expert with over 4 years of hands-on experience bridging the gap between ambitious brands and trusted digital creators. My focus is on turning creator collaborations from unpredictable expenses into predictable, high-performing revenue drivers.
                 </p>
                 <p className="font-body text-white/70 text-base leading-relaxed">
                   In my primary role at <strong className="text-ice-cyan font-semibold">Offerzone</strong> — India's largest deals Telegram channel with an audience exceeding <strong className="text-white font-semibold">15M+ subscribers</strong> — I have spearheaded influencer operations, managed multi-tier creator rosters, executed high-velocity deal distributions, and optimized budgets to achieve industry-leading reach and conversion.
@@ -150,7 +150,7 @@ export default function About() {
               variants={slideInRight}
               className="lg:col-span-6"
             >
-              <div className="relative aspect-[4/5] rounded-3xl overflow-hidden shadow-panel">
+              <div className="relative aspect-[3/4] rounded-3xl overflow-hidden shadow-panel">
                 {/* Ambient glow behind image */}
                 <div
                   className="absolute inset-0 z-0"
@@ -160,10 +160,10 @@ export default function About() {
                 <img
                   src={altamashImg}
                   alt="Altamash Ansari — Influencer Marketing Expert"
-                  className="absolute inset-0 w-full h-full object-contain object-bottom select-none scale-110 origin-bottom"
+                  className="absolute inset-0 w-full h-full object-contain object-bottom select-none"
                   style={{
-                    maskImage: 'linear-gradient(to top, transparent 0%, black 10%)',
-                    WebkitMaskImage: 'linear-gradient(to top, transparent 0%, black 10%)',
+                    maskImage: 'linear-gradient(to top, transparent 0%, black 8%)',
+                    WebkitMaskImage: 'linear-gradient(to top, transparent 0%, black 8%)',
                     filter: 'drop-shadow(0 0 32px rgba(0,188,235,0.25))',
                   }}
                   draggable={false}

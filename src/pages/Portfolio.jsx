@@ -5,7 +5,7 @@ import { ArrowUpRight, X, Play, Pause, Volume2, VolumeX, Instagram } from 'lucid
 import GlassCard from '../components/ui/GlassCard'
 import PrimaryButton from '../components/ui/PrimaryButton'
 import { fadeUp, staggerContainer } from '../hooks/useScrollReveal'
-import { portfolioProjects, portfolioFilters } from '../data/portfolio'
+import { portfolioProjects } from '../data/portfolio'
 import { cn } from '../utils/cn'
 
 /* ——— Creator Avatar with fallback ——— */
@@ -83,59 +83,22 @@ function PortfolioCard({ project, onClick }) {
         )}
       </div>
 
-      {/* Category + Featured Badges */}
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="font-heading text-[10px] font-semibold tracking-wider uppercase text-ice-cyan bg-white/10 border border-white/15 rounded-full px-3 py-1">
-          {project.category}
+      {/* Creator name + Instagram handle only */}
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-heading font-bold text-white text-sm truncate group-hover:text-ice-cyan transition-colors duration-200">
+          {project.creatorsInvolved || project.brand}
         </span>
-        {project.featured && (
-          <span className="font-heading text-[10px] font-semibold tracking-wider uppercase text-white bg-white/15 border border-white/25 rounded-full px-3 py-1">
-            Featured
-          </span>
-        )}
+        <a
+          href={`https://www.instagram.com/${project.instagramHandle}/`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-1.5 text-white/50 hover:text-pink-400 transition-colors font-heading font-semibold text-xs tracking-wider shrink-0"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <Instagram size={13} className="text-pink-400/70" />
+          <span>@{project.instagramHandle}</span>
+        </a>
       </div>
-
-      {/* Project Title */}
-      <h3 className="font-heading font-bold text-white text-base sm:text-lg leading-snug group-hover:text-ice-cyan transition-colors duration-200">
-        {project.title}
-      </h3>
-
-      {/* Brand | My Role */}
-      <div className="grid grid-cols-2 gap-3 text-xs font-body">
-        <div className="bg-white/5 rounded-xl p-2.5 sm:p-3 border border-white/10">
-          <span className="font-heading font-semibold text-white/40 text-[9px] tracking-widest uppercase block mb-1">
-            Brand
-          </span>
-          <span className="text-white/85 font-medium truncate block text-[11px] sm:text-xs">
-            {project.brand}
-          </span>
-        </div>
-        <div className="bg-white/5 rounded-xl p-2.5 sm:p-3 border border-white/10">
-          <span className="font-heading font-semibold text-white/40 text-[9px] tracking-widest uppercase block mb-1">
-            My Role
-          </span>
-          <span className="text-white/85 font-medium truncate block text-[11px] sm:text-xs">
-            {project.myRole}
-          </span>
-        </div>
-      </div>
-
-      {/* Objective */}
-      <p className="font-body text-white/60 text-xs leading-relaxed flex-1 line-clamp-2">
-        {project.objective}
-      </p>
-
-      {/* Instagram handle link */}
-      <a
-        href={`https://www.instagram.com/${project.instagramHandle}/`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex items-center gap-1.5 text-white/50 hover:text-pink-400 transition-colors font-heading font-semibold text-xs tracking-wider pt-1 mt-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <Instagram size={13} className="text-pink-400/70" />
-        <span>@{project.instagramHandle}</span>
-      </a>
     </GlassCard>
   )
 }
@@ -156,6 +119,21 @@ function CaseStudyModal({ project, onClose }) {
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
   }, [playing])
+
+  // Auto-play video when modal opens
+  useEffect(() => {
+    const vid = videoRef.current
+    if (!vid) return
+    const timer = setTimeout(() => {
+      vid.play()
+        .then(() => setPlaying(true))
+        .catch(() => {})
+    }, 150)
+    return () => {
+      clearTimeout(timer)
+      if (vid) { vid.pause(); vid.currentTime = 0 }
+    }
+  }, [project.id])
 
   const togglePlay = () => {
     if (!videoRef.current) return
@@ -301,12 +279,8 @@ function CaseStudyModal({ project, onClose }) {
 
 /* ─── Main Portfolio Page ─── */
 export default function Portfolio() {
-  const [activeFilter, setActiveFilter] = useState('All')
   const [selected, setSelected] = useState(null)
-
-  const filtered = activeFilter === 'All'
-    ? portfolioProjects
-    : portfolioProjects.filter(p => p.category === activeFilter)
+  const filtered = portfolioProjects
 
   return (
     <div className="min-h-screen pt-28 pb-24">
@@ -330,32 +304,7 @@ export default function Portfolio() {
           </p>
         </motion.div>
 
-        {/* Filter Tabs */}
-        <motion.div
-          className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto pb-3 mb-10 justify-start sm:justify-center"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.15 }}
-        >
-          {portfolioFilters.map(filter => {
-            const isActive = activeFilter === filter
-            return (
-              <button
-                key={filter}
-                type="button"
-                onClick={() => setActiveFilter(filter)}
-                className={cn(
-                  'font-heading font-semibold text-[11px] sm:text-xs tracking-wider uppercase px-4 sm:px-5 py-2 sm:py-2.5 rounded-full border transition-all duration-200 whitespace-nowrap shrink-0',
-                  isActive
-                    ? 'bg-white text-deep-teal border-white shadow-card'
-                    : 'text-white/75 border-white/20 bg-white/5 hover:bg-white/10 hover:text-white hover:border-white/35'
-                )}
-              >
-                {filter}
-              </button>
-            )
-          })}
-        </motion.div>
+        {/* Filter tabs removed — show all projects */}
 
         {/* Project Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">

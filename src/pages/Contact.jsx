@@ -3,10 +3,8 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   Mail,
-  Phone,
   Linkedin,
   Instagram,
-  Download,
   ArrowUpRight,
   Send,
   CheckCircle,
@@ -22,28 +20,18 @@ const contactDetails = [
     label: 'Email',
     value: 'altamashansariwork@gmail.com',
     href: 'mailto:altamashansariwork@gmail.com',
-    note: 'Replace with real email',
-  },
-  {
-    icon: Phone,
-    label: 'Phone / WhatsApp',
-    value: '+91 93217 85633',
-    href: 'https://wa.me/9321785633',
-    note: 'Replace with WhatsApp number',
   },
   {
     icon: Linkedin,
     label: 'LinkedIn',
     value: 'Altamash Ansari',
     href: 'https://www.linkedin.com/in/altamash-ansari-154759256?utm_source=share_via&utm_content=profile&utm_medium=member_android',
-    note: 'Replace with LinkedIn profile URL',
   },
   {
     icon: Instagram,
     label: 'Instagram',
     value: '@altamashh.ansarii',
     href: 'https://www.instagram.com/altamashh.ansarii',
-    note: 'Replace with Instagram handle',
   },
 ]
 
@@ -51,6 +39,7 @@ export default function Contact() {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' })
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -60,10 +49,33 @@ export default function Contact() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setLoading(true)
-    // TODO: Wire up to real form backend (Formspree, EmailJS, etc.) in Stage 05
-    await new Promise(resolve => setTimeout(resolve, 1200))
+    setError('')
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          access_key: '19b54df8-af55-496b-b987-f9430dbbd23d',
+          name: form.name,
+          email: form.email,
+          subject: form.subject,
+          message: form.message,
+          from_name: 'Altamash Portfolio Contact Form',
+        }),
+      })
+
+      const data = await response.json()
+      if (data.success) {
+        setSubmitted(true)
+      } else {
+        setError('Something went wrong. Please try again.')
+      }
+    } catch (err) {
+      setError('Network error. Please check your connection and try again.')
+    }
+
     setLoading(false)
-    setSubmitted(true)
   }
 
   const handleReset = () => {
@@ -232,6 +244,9 @@ export default function Contact() {
                   </div>
 
                   {/* Submit Button */}
+                  {error && (
+                    <p className="text-red-400 text-xs font-body text-center">{error}</p>
+                  )}
                   <div className="pt-2">
                     <PrimaryButton
                       type="submit"
@@ -287,49 +302,6 @@ export default function Contact() {
             </GlassCard>
 
             {/* Card 2 — Quick Connect (highlighted glass) */}
-            <GlassCard variant="md" className="border-white/40 bg-white/[0.18] shadow-panel">
-              <span className="font-heading font-semibold text-xs tracking-[0.15em] uppercase text-ice-cyan block mb-2.5">
-                Quick Connect
-              </span>
-              <h3 className="font-heading font-bold text-white text-lg sm:text-xl leading-tight mb-2">
-                Prefer a live conversation?
-              </h3>
-              <p className="font-body text-white/70 text-xs leading-relaxed mb-5">
-                Book a 30-minute discovery call to discuss your campaign goals, creator strategy, and how I can help.
-              </p>
-              {/* Replace href="#" with Calendly or cal.com link */}
-              <PrimaryButton
-                href="#"
-                size="sm"
-                className="w-full justify-center"
-                icon={<ArrowUpRight size={15} />}
-              >
-                Book a Discovery Call
-              </PrimaryButton>
-            </GlassCard>
-
-            {/* Card 3 — Resume */}
-            <GlassCard variant="md">
-              <span className="font-heading font-semibold text-xs tracking-[0.15em] uppercase text-ice-cyan/90 block mb-2.5">
-                Resume
-              </span>
-              <h3 className="font-heading font-bold text-white text-base leading-tight mb-3">
-                Download My CV
-              </h3>
-              {/* Replace href="/cv/altamash-ansari-cv.pdf" when CV file is ready */}
-              <PrimaryButton
-                href="src\assets\altamash-cv.jpeg"
-                variant="ghost"
-                size="sm"
-                className="w-full justify-center"
-                icon={<Download size={15} />}
-              >
-                Download CV
-              </PrimaryButton>
-              <p className="font-body text-white/40 text-[11px] mt-2.5 text-center">
-                [PDF — Awaiting CV file]
-              </p>
-            </GlassCard>
           </motion.div>
 
         </div>

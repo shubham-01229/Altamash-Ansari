@@ -32,10 +32,9 @@ const sparkles = [
 
 // Stats strip items
 const heroStats = [
-  '3+ Years',
-  '15M+ Subscribers',
-  'Offerzone',
-  "India's #1 Deals Channel",
+  '4+ Years Experience',
+  '1K+ Creator Contacts',
+  '2K+ Campaigns Executed',
 ]
 
 // What I Do services
@@ -123,24 +122,12 @@ function FeaturedCampaignCard({ project, index }) {
               </div>
             )}
           </div>
-          {/* Meta tags */}
-          <div className="flex flex-wrap gap-1.5">
-            {project.tags.map((tag) => (
-              <span
-                key={tag}
-                className="font-heading text-[9px] font-semibold tracking-widest uppercase text-ice-cyan bg-white/10 rounded-full px-2.5 py-1"
-              >
-                {tag}
-              </span>
-            ))}
+          {/* Creator name + Instagram handle only */}
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-heading font-bold text-white text-sm truncate group-hover:text-ice-cyan transition-colors">
+              {project.creatorsInvolved || project.brand}
+            </span>
           </div>
-          <h3 className="font-heading font-bold text-white text-base leading-snug group-hover:text-ice-cyan transition-colors">
-            {project.title}
-          </h3>
-          <p className="font-body text-white/55 text-xs leading-relaxed flex-1">
-            {project.objective}
-          </p>
-          {/* Instagram handle instead of "Watch Campaign" */}
           <div
             className="flex items-center gap-2 text-white/50 group-hover:text-pink-400 transition-colors"
             onClick={(e) => {
@@ -185,7 +172,14 @@ export default function Home() {
         <div className="relative w-full max-w-6xl mx-auto">
           {/* Floating Panel with stacked layers */}
           <FloatingPanel>
-            <div className="relative min-h-[520px] sm:min-h-[600px] md:min-h-[720px] flex flex-col">
+            <div className="relative min-h-[480px] sm:min-h-[600px] md:min-h-[720px] flex flex-col">
+              {/* LOGO PLACEHOLDER — replace src with your custom PNG logo */}
+              <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-30">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl border border-white/20 bg-white/5 flex items-center justify-center">
+                  {/* <img src="/logo.png" alt="Logo" className="w-full h-full object-contain p-1" /> */}
+                  <span className="font-heading font-bold text-primary text-sm sm:text-base">A</span>
+                </div>
+              </div>
               {/* Sparkle decorations — CSS animation, no JS */}
               {sparkles.map((s, i) => (
                 <div
@@ -222,11 +216,9 @@ export default function Home() {
 
               {/* —— PORTRAIT – Altamash Ansari —— */}
               <motion.div
-                className="absolute bottom-0 z-10 pointer-events-none"
+                className="absolute bottom-0 right-2 sm:right-4 z-10 pointer-events-none"
                 style={{
-                  left: '50%',
-                  transform: 'translateX(-50%)',
-                  width: 'clamp(260px, 42vw, 580px)',
+                  width: 'clamp(180px, 45vw, 480px)',
                 }}
                 initial={{ opacity: 0, y: 40, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -279,7 +271,7 @@ export default function Home() {
                   custom={0.5}
                   className="font-body text-white/60 text-[11px] sm:text-xs md:text-sm leading-relaxed mb-4"
                 >
-                  Results-driven Influencer Marketing Manager with 3+ years driving campaigns that matter.
+                  Results-driven Influencer Marketing Manager with 4+ years driving campaigns that matter.
                 </motion.p>
                 <motion.div
                   variants={fadeUp}
@@ -315,7 +307,7 @@ export default function Home() {
                     <Sparkles size={14} className="text-ice-cyan" />
                     <div>
                       <div className="font-heading font-bold text-white text-base leading-none">
-                        3+
+                        4+
                       </div>
                       <div className="font-heading text-white/55 text-[9px] tracking-widest uppercase mt-0.5">
                         Years Experience
@@ -335,10 +327,10 @@ export default function Home() {
                     />
                     <div>
                       <div className="font-heading font-bold text-white text-base leading-none">
-                        15M+
+                        1K+
                       </div>
                       <div className="font-heading text-white/55 text-[9px] tracking-widest uppercase mt-0.5">
-                        Offerzone Subscribers
+                        Creator Contacts
                       </div>
                     </div>
                   </GlassCard>

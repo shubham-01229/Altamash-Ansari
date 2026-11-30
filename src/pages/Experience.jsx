@@ -1,11 +1,14 @@
 // src/pages/Experience.jsx
 import { motion } from 'framer-motion'
-import { Calendar, MapPin, ChevronRight, ArrowUpRight, Sparkles } from 'lucide-react'
+import { Calendar, MapPin, ChevronRight, ArrowUpRight, Sparkles, ExternalLink } from 'lucide-react'
 import GlassCard from '../components/ui/GlassCard'
 import PrimaryButton from '../components/ui/PrimaryButton'
 import { fadeUp, staggerContainer, slideInLeft, slideInRight } from '../hooks/useScrollReveal'
 import { experiences, stats } from '../data/experience'
 import { cn } from '../utils/cn'
+import results1 from '../assets/Results-1.png'
+import results2 from '../assets/Results-2.png'
+import results3 from '../assets/Results-3.png'
 
 const colorBadgeStyles = {
   primary: 'bg-primary/20 text-ice-cyan border-primary/50 shadow-[0_0_12px_rgba(0,188,235,0.25)]',
@@ -145,7 +148,7 @@ export default function Experience() {
               custom={0.2}
               className="font-body text-white/75 text-base sm:text-lg md:text-xl leading-relaxed max-w-2xl mx-auto"
             >
-              3+ years of building campaigns, creator networks, and high-impact commercial outcomes in the influencer marketing space.
+              4+ years of building campaigns, creator networks, and high-impact commercial outcomes in the influencer marketing space.
             </motion.p>
           </motion.div>
         </section>
@@ -233,7 +236,97 @@ export default function Experience() {
           </div>
         </section>
 
-        {/* ── 4. BOTTOM CTA ── */}
+        {/* ── 4. OFFERZONE RESULTS ── */}
+        <section>
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-60px' }}
+            variants={staggerContainer}
+          >
+            <motion.div variants={fadeUp} custom={0} className="text-center mb-10">
+              <span className="section-overline block mb-3">Proven Results</span>
+              <h2 className="font-heading font-bold text-white text-3xl sm:text-4xl md:text-5xl leading-tight mb-4">
+                Offerzone Growth Through<br className="hidden sm:inline" /> Influencer Marketing
+              </h2>
+              <p className="font-body text-white/70 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+                Grew Offerzone into India's largest deals community through strategic influencer partnerships. Here are the results — see for yourself.
+              </p>
+            </motion.div>
+
+            {/* Results Images */}
+            <motion.div
+              className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-10"
+              variants={staggerContainer}
+            >
+              {[results1, results2, results3].map((img, i) => (
+                <motion.div key={i} variants={fadeUp} custom={i * 0.1}>
+                  <GlassCard hover className="p-2 sm:p-3 overflow-hidden">
+                    <div className="rounded-xl overflow-hidden">
+                      <img
+                        src={img}
+                        alt={`Offerzone Growth Result ${i + 1}`}
+                        className="w-full h-auto object-contain rounded-xl"
+                        loading="lazy"
+                      />
+                    </div>
+                  </GlassCard>
+                </motion.div>
+              ))}
+            </motion.div>
+
+            {/* Offerzone Links */}
+            <motion.div variants={fadeUp} custom={0.3}>
+              <GlassCard variant="featured" className="border-white/25 max-w-2xl mx-auto">
+                <div className="text-center mb-6">
+                  <span className="font-heading font-semibold text-xs tracking-[0.15em] uppercase text-ice-cyan/90 block mb-2">
+                    See The Community
+                  </span>
+                  <h3 className="font-heading font-bold text-white text-xl sm:text-2xl leading-tight">
+                    Check Out Offerzone Live
+                  </h3>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                  <a
+                    href="https://offerzone.in/Telegram"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="glass border border-white/20 rounded-xl px-5 py-3 flex items-center justify-center gap-2 hover:bg-white/10 hover:border-white/40 transition-all group"
+                  >
+                    <ExternalLink size={14} className="text-ice-cyan" />
+                    <span className="font-heading font-semibold text-white/80 text-xs sm:text-sm group-hover:text-white transition-colors">
+                      Offerzone Telegram
+                    </span>
+                  </a>
+                  <a
+                    href="https://offerzone.in/WhatsApp"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="glass border border-white/20 rounded-xl px-5 py-3 flex items-center justify-center gap-2 hover:bg-white/10 hover:border-white/40 transition-all group"
+                  >
+                    <ExternalLink size={14} className="text-ice-cyan" />
+                    <span className="font-heading font-semibold text-white/80 text-xs sm:text-sm group-hover:text-white transition-colors">
+                      Offerzone WhatsApp
+                    </span>
+                  </a>
+                  <a
+                    href="https://www.instagram.com/offerzone_deal"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="glass border border-white/20 rounded-xl px-5 py-3 flex items-center justify-center gap-2 hover:bg-white/10 hover:border-white/40 transition-all group"
+                  >
+                    <ExternalLink size={14} className="text-pink-400/70" />
+                    <span className="font-heading font-semibold text-white/80 text-xs sm:text-sm group-hover:text-white transition-colors">
+                      @offerzone_deal
+                    </span>
+                  </a>
+                </div>
+              </GlassCard>
+            </motion.div>
+          </motion.div>
+        </section>
+
+        {/* ── 5. BOTTOM CTA ── */}
         <section className="text-center">
           <motion.div
             initial="hidden"
