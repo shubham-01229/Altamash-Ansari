@@ -6,7 +6,7 @@ export default defineConfig({
 
   server: {
     allowedHosts: [
-      'baby-floor-skills-drinks.trycloudflare.com'
+      'seniors-pin-clan-poetry.trycloudflare.com'
     ]
   }
 })

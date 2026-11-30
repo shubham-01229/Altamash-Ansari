@@ -1,5 +1,5 @@
 // src/pages/Portfolio.jsx
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowUpRight, X, Play, Pause, Volume2, VolumeX, Instagram } from 'lucide-react'
 import GlassCard from '../components/ui/GlassCard'
@@ -282,6 +282,25 @@ export default function Portfolio() {
   const [selected, setSelected] = useState(null)
   const filtered = portfolioProjects
 
+  const openProject = (project) => {
+    setSelected(project)
+    window.history.pushState({ projectModal: true }, '')
+  }
+
+  const handleClose = useCallback(() => {
+    if (selected) {
+      window.history.back()
+    }
+  }, [selected])
+
+  useEffect(() => {
+    const handlePopState = () => {
+      if (selected) setSelected(null)
+    }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [selected])
+
   return (
     <div className="min-h-screen pt-28 pb-24">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -318,7 +337,7 @@ export default function Portfolio() {
                 exit={{ opacity: 0, y: 16 }}
                 transition={{ duration: 0.3, delay: i * 0.04 }}
               >
-                <PortfolioCard project={project} onClick={() => setSelected(project)} />
+                <PortfolioCard project={project} onClick={() => openProject(project)} />
               </motion.div>
             ))}
           </AnimatePresence>
@@ -327,7 +346,7 @@ export default function Portfolio() {
         {/* Case Study Modal */}
         <AnimatePresence>
           {selected && (
-            <CaseStudyModal project={selected} onClose={() => setSelected(null)} />
+            <CaseStudyModal project={selected} onClose={handleClose} />
           )}
         </AnimatePresence>
 

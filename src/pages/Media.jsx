@@ -596,8 +596,35 @@ export default function Media() {
     ? allVideos.findIndex((v) => v.id === activeVideo.id)
     : -1
 
-  const openVideo = (video) => setActiveVideo(video)
-  const closeVideo = () => setActiveVideo(null)
+  // Open video — push history state so back button closes modal
+  const openVideo = (video) => {
+    setActiveVideo(video)
+    window.history.pushState({ videoModal: true }, '')
+  }
+
+  // Close video — go back in history if we pushed a state
+  const closeVideo = useCallback(() => {
+    setActiveVideo(null)
+  }, [])
+
+  // Listen for browser back button to close modal
+  useEffect(() => {
+    const handlePopState = (e) => {
+      if (activeVideo) {
+        setActiveVideo(null)
+      }
+    }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [activeVideo])
+
+  // Close via X button or Esc — go back in history instead of just closing
+  const handleClose = useCallback(() => {
+    if (activeVideo) {
+      window.history.back()
+    }
+  }, [activeVideo])
+
   const prevVideo = () => {
     if (currentIndex > 0) setActiveVideo(allVideos[currentIndex - 1])
   }
@@ -740,7 +767,7 @@ export default function Media() {
         {activeVideo && (
           <VideoModal
             video={activeVideo}
-            onClose={closeVideo}
+            onClose={handleClose}
             onPrev={prevVideo}
             onNext={nextVideo}
             hasPrev={currentIndex > 0}
