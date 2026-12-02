@@ -18,8 +18,9 @@ import GlassCard from '../components/ui/GlassCard'
 import PrimaryButton from '../components/ui/PrimaryButton'
 import SectionHeading from '../components/ui/SectionHeading'
 import { fadeUp, staggerContainer } from '../hooks/useScrollReveal'
-import { portfolioProjects } from '../data/portfolio'
+import { allVideos } from '../data/media'
 import altamashImg from '../assets/altamash.png'
+import logoImg from '../assets/logo.png'
 
 // Sparkle positions for the hero panel
 const sparkles = [
@@ -125,7 +126,7 @@ function FeaturedCampaignCard({ project, index }) {
           {/* Creator name + Instagram handle only */}
           <div className="flex items-center justify-between gap-2">
             <span className="font-heading font-bold text-white text-sm truncate group-hover:text-ice-cyan transition-colors">
-              {project.creatorsInvolved || project.brand}
+              {project.creator || project.creatorsInvolved || project.brand}
             </span>
           </div>
           <div
@@ -136,7 +137,7 @@ function FeaturedCampaignCard({ project, index }) {
               window.open(`https://www.instagram.com/${project.instagramHandle}/`, '_blank')
             }}
           >
-            <CreatorAvatar handle={project.instagramHandle} name={project.creatorsInvolved || project.brand} size={20} />
+            <CreatorAvatar handle={project.instagramHandle} name={project.creator || project.creatorsInvolved || project.brand} size={20} />
             <Instagram size={12} className="text-pink-400/70" />
             <span className="font-heading font-semibold text-xs">@{project.instagramHandle}</span>
           </div>
@@ -173,11 +174,18 @@ export default function Home() {
           {/* Floating Panel with stacked layers */}
           <FloatingPanel>
             <div className="relative min-h-[480px] sm:min-h-[600px] md:min-h-[720px] flex flex-col">
-              {/* LOGO PLACEHOLDER — replace src with your custom PNG logo */}
-              <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-30">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl border border-white/20 bg-white/5 flex items-center justify-center">
-                  {/* <img src="/logo.png" alt="Logo" className="w-full h-full object-contain p-1" /> */}
-                  <span className="font-heading font-bold text-primary text-sm sm:text-base">A</span>
+              {/* Brand Logo */}
+              <div className="absolute top-4 left-4 sm:top-6 sm:left-8 md:left-12 z-30">
+                <div className="glass rounded-2xl border border-white/20 bg-white/[0.06] px-3 py-1.5 sm:px-4 sm:py-2 flex items-center justify-center shadow-card">
+                  <img
+                    src={logoImg}
+                    alt="Altamash Ansari"
+                    className="h-7 sm:h-9 md:h-10 w-auto object-contain select-none"
+                    style={{
+                      filter: 'drop-shadow(0 0 14px rgba(0,188,235,0.35))',
+                    }}
+                    draggable={false}
+                  />
                 </div>
               </div>
               {/* Sparkle decorations — CSS animation, no JS */}
@@ -447,7 +455,7 @@ export default function Home() {
           viewport={{ once: true, amount: 0.1 }}
           variants={staggerContainer}
         >
-          {portfolioProjects.slice(0, 3).map((project, i) => (
+          {allVideos.slice(0, 3).map((project, i) => (
             <FeaturedCampaignCard key={project.id} project={project} index={i} />
           ))}
         </motion.div>

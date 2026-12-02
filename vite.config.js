@@ -6,7 +6,7 @@ export default defineConfig({
 
   server: {
     allowedHosts: [
-      'seniors-pin-clan-poetry.trycloudflare.com'
+      'growth-repository-cotton-fuji.trycloudflare.com'
     ]
   }
 })

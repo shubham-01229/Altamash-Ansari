@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, Home, User, Briefcase, FolderOpen, Film, Mail, ArrowUpRight } from 'lucide-react'
+import { Menu, X, Home, User, Briefcase, FolderOpen, Mail, ArrowUpRight } from 'lucide-react'
 import { cn } from '../../utils/cn'
 
 const navLinks = [
@@ -10,7 +10,6 @@ const navLinks = [
   { label: 'About',      to: '/about',      icon: User },
   { label: 'Experience', to: '/experience', icon: Briefcase },
   { label: 'Portfolio',  to: '/portfolio',  icon: FolderOpen },
-  { label: 'Media',      to: '/media',      icon: Film },
   { label: 'Contact',    to: '/contact',    icon: Mail },
 ]
 

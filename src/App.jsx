@@ -7,7 +7,6 @@ import Home       from './pages/Home'
 import About      from './pages/About'
 import Experience from './pages/Experience'
 import Portfolio  from './pages/Portfolio'
-import Media      from './pages/Media'
 import Contact    from './pages/Contact'
 
 function NotFound() {
@@ -31,7 +30,6 @@ export default function App() {
           <Route path="experience"  element={<Experience />} />
           <Route path="portfolio"   element={<Portfolio />}  />
           <Route path="portfolio/:id" element={<Portfolio />} />
-          <Route path="media"       element={<Media />}      />
           <Route path="contact"     element={<Contact />}    />
           <Route path="*"           element={<NotFound />}   />
         </Route>

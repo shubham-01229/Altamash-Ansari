@@ -1,11 +1,16 @@
-// src/pages/Portfolio.jsx
+// src/pages/Portfolio.jsx (merged — was Media.jsx)
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowUpRight, X, Play, Pause, Volume2, VolumeX, Instagram } from 'lucide-react'
+import {
+  Play, Pause, X, Volume2, VolumeX,
+  ChevronLeft, ChevronRight,
+  Instagram,
+} from 'lucide-react'
 import GlassCard from '../components/ui/GlassCard'
+import SectionHeading from '../components/ui/SectionHeading'
 import PrimaryButton from '../components/ui/PrimaryButton'
 import { fadeUp, staggerContainer } from '../hooks/useScrollReveal'
-import { portfolioProjects } from '../data/portfolio'
+import { allVideos } from '../data/media'
 import { cn } from '../utils/cn'
 
 /* ——— Creator Avatar with fallback ——— */
@@ -35,340 +40,741 @@ function CreatorAvatar({ handle, name, size = 24 }) {
   )
 }
 
-/* ─── Portfolio Card — static thumbnail, click to open ─── */
-function PortfolioCard({ project, onClick }) {
+/* ═══════════════════════════════════════════════════
+   3D CYLINDER CAROUSEL — preview only, no play on click
+   ═══════════════════════════════════════════════════ */
+function CylinderCarousel({ videos }) {
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [isAuto, setIsAuto] = useState(true)
+  const count = videos.length
+  const angleStep = 360 / count
+  const radius = Math.max(380, (140 * count) / (2 * Math.PI))
+
+  // Auto-rotate
+  useEffect(() => {
+    if (!isAuto) return
+    const timer = setInterval(() => {
+      setActiveIndex((i) => (i + 1) % count)
+    }, 2500)
+    return () => clearInterval(timer)
+  }, [isAuto, count])
+
+  const goTo = useCallback(
+    (i) => {
+      setActiveIndex(((i % count) + count) % count)
+    },
+    [count],
+  )
+
+  const currentRotation = -activeIndex * angleStep
+
   return (
-    <GlassCard
-      hover
-      onClick={onClick}
-      className={cn(
-        'group cursor-pointer h-full flex flex-col gap-4',
-        project.featured && 'border-white/35',
-      )}
-    >
-      {/* 3:4 Video Thumbnail — no autoplay */}
-      <div className="aspect-[3/4] w-full rounded-2xl overflow-hidden relative bg-navy/50">
-        {project.videoSrc ? (
-          <>
-            <video
-              src={project.videoSrc}
-              muted
-              playsInline
-              preload="metadata"
-              className="w-full h-full object-cover object-top"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-12 h-12 rounded-full bg-white/20 border border-white/30 flex items-center justify-center opacity-70 group-hover:opacity-100 group-hover:scale-110 transition-all duration-200">
-                <Play size={20} className="text-white ml-0.5" fill="white" />
-              </div>
-            </div>
-            {/* Creator avatar + name overlay */}
-            <div className="absolute bottom-3 left-3 right-3">
-              <div className="flex items-center gap-2">
-                <CreatorAvatar handle={project.instagramHandle} name={project.creatorsInvolved || project.brand} size={24} />
-                <span className="font-heading font-semibold text-white text-xs truncate">
-                  {project.creatorsInvolved || project.brand}
-                </span>
-              </div>
-            </div>
-          </>
-        ) : (
-          <div className="w-full h-full border-2 border-dashed border-white/20 flex flex-col items-center justify-center gap-2 bg-white/5">
-            <Play size={24} className="text-ice-cyan/70" />
-            <span className="font-heading text-[10px] tracking-widest uppercase text-white/40">
-              Campaign Video
-            </span>
+    <div className="relative w-full">
+      {/* Carousel viewport */}
+      <div
+        className="relative mx-auto overflow-hidden"
+        style={{ height: '340px', perspective: '1200px' }}
+        onMouseEnter={() => setIsAuto(false)}
+        onMouseLeave={() => setIsAuto(true)}
+      >
+        {/* Rotating cylinder */}
+        <div
+          className="absolute inset-0 flex items-center justify-center"
+          style={{ transformStyle: 'preserve-3d' }}
+        >
+          <div
+            style={{
+              width: '140px',
+              height: '300px',
+              position: 'relative',
+              transformStyle: 'preserve-3d',
+              transform: `rotateY(${currentRotation}deg)`,
+              transition: 'transform 0.8s cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
+          >
+            {videos.map((video, i) => {
+              const angle = i * angleStep
+              return (
+                <CylinderCard
+                  key={video.id}
+                  video={video}
+                  angle={angle}
+                  radius={radius}
+                  isActive={i === activeIndex}
+                  onClick={() => {
+                    if (i !== activeIndex) goTo(i)
+                  }}
+                />
+              )
+            })}
           </div>
-        )}
+        </div>
+
+        {/* Fade edges */}
+        <div className="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#071527] to-transparent z-10 pointer-events-none" />
+        <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#071527] to-transparent z-10 pointer-events-none" />
       </div>
 
-      {/* Creator name + Instagram handle only */}
-      <div className="flex items-center justify-between gap-2">
-        <span className="font-heading font-bold text-white text-sm truncate group-hover:text-ice-cyan transition-colors duration-200">
-          {project.creatorsInvolved || project.brand}
-        </span>
-        <a
-          href={`https://www.instagram.com/${project.instagramHandle}/`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-1.5 text-white/50 hover:text-pink-400 transition-colors font-heading font-semibold text-xs tracking-wider shrink-0"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <Instagram size={13} className="text-pink-400/70" />
-          <span>@{project.instagramHandle}</span>
-        </a>
+      {/* Nav arrows */}
+      <button
+        onClick={() => goTo(activeIndex - 1)}
+        className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full glass border border-white/20 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/15 transition-all"
+      >
+        <ChevronLeft size={18} />
+      </button>
+      <button
+        onClick={() => goTo(activeIndex + 1)}
+        className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full glass border border-white/20 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/15 transition-all"
+      >
+        <ChevronRight size={18} />
+      </button>
+
+      {/* Active video label */}
+      <motion.div
+        key={activeIndex}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="text-center mt-4"
+      >
+        <h3 className="font-heading font-bold text-white text-lg">
+          {videos[activeIndex].title}
+        </h3>
+        <p className="font-body text-white/50 text-sm">
+          {videos[activeIndex].creator} · {videos[activeIndex].brand}
+        </p>
+      </motion.div>
+
+      {/* Dot indicators */}
+      <div className="flex justify-center gap-1.5 mt-4 flex-wrap px-4">
+        {videos.map((_, i) => (
+          <button
+            key={i}
+            onClick={() => goTo(i)}
+            className={cn(
+              'w-2 h-2 rounded-full transition-all duration-300',
+              i === activeIndex
+                ? 'bg-primary w-6'
+                : 'bg-white/20 hover:bg-white/40',
+            )}
+          />
+        ))}
       </div>
-    </GlassCard>
+    </div>
   )
 }
 
-/* ─── Case Study Modal ─── */
-function CaseStudyModal({ project, onClose }) {
+/* Single card on the cylinder surface — muted preview only */
+function CylinderCard({ video, angle, radius, isActive, onClick }) {
+  const videoRef = useRef(null)
+
+  useEffect(() => {
+    if (!videoRef.current) return
+    if (isActive) {
+      videoRef.current.currentTime = 0
+      videoRef.current.play().catch(() => { })
+    } else {
+      videoRef.current.pause()
+    }
+  }, [isActive])
+
+  return (
+    <div
+      className="absolute left-1/2 top-1/2 cursor-pointer"
+      style={{
+        width: '140px',
+        height: '187px',
+        marginLeft: '-70px',
+        marginTop: '-93px',
+        transform: `rotateY(${angle}deg) translateZ(${radius}px)`,
+        transformStyle: 'preserve-3d',
+        backfaceVisibility: 'hidden',
+        transition: 'transform 0.4s ease',
+      }}
+      onClick={onClick}
+    >
+      <div
+        className={cn(
+          'w-full h-full rounded-2xl overflow-hidden relative border-2 transition-all duration-500',
+          isActive
+            ? 'border-primary/60 shadow-[0_0_30px_rgba(0,188,235,0.3)] scale-110'
+            : 'border-white/15 hover:border-white/30',
+        )}
+      >
+        <video
+          ref={videoRef}
+          src={video.videoSrc}
+          muted
+          playsInline
+          loop
+          preload="none"
+          className="w-full h-full object-cover object-top"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+
+        {/* Creator name */}
+        <div className="absolute bottom-2 left-2 right-2">
+          <p className="text-white text-[10px] font-heading font-bold truncate text-center">
+            {video.creator}
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* ═══════════════════════════════════════════════════
+   VIDEO CARD — static thumbnail, click to open modal
+   No platform badge, Instagram handle instead of "Watch Campaign"
+   ═══════════════════════════════════════════════════ */
+function VideoCard({ video, onPlay }) {
+  return (
+    <div
+      className="group cursor-pointer h-full"
+      onClick={() => onPlay(video)}
+    >
+      <GlassCard className="p-0 overflow-hidden h-full flex flex-col hover:border-white/30 transition-all duration-300">
+        {/* 3:4 Static Thumbnail */}
+        <div className="relative overflow-hidden bg-navy shrink-0 aspect-[3/4]">
+          <video
+            src={video.videoSrc}
+            muted
+            playsInline
+            preload="metadata"
+            className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+
+          {/* Play button */}
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm border border-white/40 flex items-center justify-center group-hover:scale-110 group-hover:bg-primary/80 transition-all duration-300">
+              <Play size={20} className="text-white ml-0.5" fill="white" />
+            </div>
+          </div>
+
+          {/* Creator avatar + name overlay at bottom */}
+          <div className="absolute bottom-3 left-3 right-3">
+            <div className="flex items-center gap-2">
+              <CreatorAvatar handle={video.instagramHandle} name={video.creator} size={24} />
+              <span className="font-heading font-semibold text-white text-xs truncate">
+                {video.creator}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Creator name + Instagram handle only */}
+        <div className="flex items-center justify-between gap-2 p-3 sm:p-4">
+          <span className="font-heading font-semibold text-white text-xs truncate">
+            {video.creator}
+          </span>
+          <a
+            href={`https://www.instagram.com/${video.instagramHandle}/`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 text-white/50 hover:text-pink-400 transition-colors shrink-0"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Instagram size={12} className="text-pink-400/70" />
+            <span className="font-heading font-semibold text-[10px] tracking-wide">
+              @{video.instagramHandle}
+            </span>
+          </a>
+        </div>
+      </GlassCard>
+    </div>
+  )
+}
+
+/* ═══════════════════════════════════════════════════
+   FULL VIDEO PLAYER MODAL — auto-plays on open, fixed audio bug
+   ═══════════════════════════════════════════════════ */
+function VideoModal({ video, onClose, onPrev, onNext, hasPrev, hasNext }) {
   const videoRef = useRef(null)
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(false)
   const [progress, setProgress] = useState(0)
   const [duration, setDuration] = useState(0)
+  const [skipAnim, setSkipAnim] = useState(null) // 'left' | 'right' | null
+  const lastTapRef = useRef({ time: 0, side: null })
+  const scrubbing = useRef(false)
 
+  // Auto-play on open / video change — fixed cleanup (no src removal)
   useEffect(() => {
-    const handler = (e) => {
-      if (e.key === 'Escape') onClose()
-      if (e.key === ' ') { e.preventDefault(); togglePlay() }
-    }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  }, [playing])
+    setPlaying(false)
+    setProgress(0)
+    setDuration(0)
+    setMuted(false)
 
-  // Auto-play video when modal opens
-  useEffect(() => {
     const vid = videoRef.current
     if (!vid) return
+
+    // Small delay to let React update the src prop first
     const timer = setTimeout(() => {
       vid.play()
         .then(() => setPlaying(true))
         .catch(() => {})
     }, 150)
+
     return () => {
       clearTimeout(timer)
-      if (vid) { vid.pause(); vid.currentTime = 0 }
+      if (vid) {
+        vid.pause()
+        vid.currentTime = 0
+      }
     }
-  }, [project.id])
+  }, [video.id])
+
+  useEffect(() => {
+    const handler = (e) => {
+      if (e.key === 'Escape') onClose()
+      if (e.key === 'ArrowRight' && hasNext) onNext()
+      if (e.key === 'ArrowLeft' && hasPrev) onPrev()
+      if (e.key === ' ') {
+        e.preventDefault()
+        togglePlay()
+      }
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [hasPrev, hasNext, playing])
 
   const togglePlay = () => {
     if (!videoRef.current) return
-    if (playing) { videoRef.current.pause(); setPlaying(false) }
-    else { videoRef.current.play().catch(() => {}); setPlaying(true) }
+    if (playing) {
+      videoRef.current.pause()
+      setPlaying(false)
+    } else {
+      videoRef.current.play().catch(() => { })
+      setPlaying(true)
+    }
+  }
+
+  const handleTimeUpdate = () => {
+    if (!videoRef.current) return
+    const p = (videoRef.current.currentTime / videoRef.current.duration) * 100
+    setProgress(isNaN(p) ? 0 : p)
   }
 
   const seek = (e) => {
     const bar = e.currentTarget.getBoundingClientRect()
-    const pct = (e.clientX - bar.left) / bar.width
-    if (videoRef.current) videoRef.current.currentTime = pct * videoRef.current.duration
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX
+    const pct = Math.max(0, Math.min(1, (clientX - bar.left) / bar.width))
+    if (videoRef.current) {
+      videoRef.current.currentTime = pct * videoRef.current.duration
+    }
+  }
+
+  // Touch scrub on progress bar
+  const handleBarTouchStart = (e) => {
+    scrubbing.current = true
+    seek(e)
+  }
+  const handleBarTouchMove = (e) => {
+    if (scrubbing.current) seek(e)
+  }
+  const handleBarTouchEnd = () => {
+    scrubbing.current = false
+  }
+
+  // Double-tap to skip 5s
+  const handleVideoTap = (e) => {
+    e.stopPropagation()
+    const vid = videoRef.current
+    if (!vid) return
+
+    const rect = e.currentTarget.getBoundingClientRect()
+    const clientX = e.touches ? e.changedTouches[0].clientX : e.clientX
+    const tapX = clientX - rect.left
+    const side = tapX < rect.width / 2 ? 'left' : 'right'
+    const now = Date.now()
+
+    if (now - lastTapRef.current.time < 350 && lastTapRef.current.side === side) {
+      // Double tap detected
+      if (side === 'left') {
+        vid.currentTime = Math.max(0, vid.currentTime - 5)
+        setSkipAnim('left')
+      } else {
+        vid.currentTime = Math.min(vid.duration, vid.currentTime + 5)
+        setSkipAnim('right')
+      }
+      setTimeout(() => setSkipAnim(null), 600)
+      lastTapRef.current = { time: 0, side: null }
+    } else {
+      lastTapRef.current = { time: now, side }
+      // Single tap = toggle play (with delay to detect double tap)
+      setTimeout(() => {
+        if (lastTapRef.current.time === now) {
+          togglePlay()
+        }
+      }, 350)
+    }
   }
 
   const formatTime = (s) => {
     if (!s || isNaN(s)) return '0:00'
-    return `${Math.floor(s / 60)}:${Math.floor(s % 60).toString().padStart(2, '0')}`
+    const m = Math.floor(s / 60)
+    const sec = Math.floor(s % 60)
+    return `${m}:${sec.toString().padStart(2, '0')}`
   }
+
+  const isVertical = video.aspectRatio === '9:16'
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
       onClick={onClose}
     >
-      <div className="absolute inset-0 bg-[#071527]/80 backdrop-blur-md" />
+      <div className="absolute inset-0 bg-navy/80 backdrop-blur-2xl" />
+
+      {hasPrev && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation()
+            onPrev()
+          }}
+          className="absolute left-2 sm:left-4 md:left-8 z-20 w-11 h-11 rounded-full glass border border-white/20 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/15 transition-all"
+        >
+          <ChevronLeft size={20} />
+        </button>
+      )}
+      {hasNext && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation()
+            onNext()
+          }}
+          className="absolute right-2 sm:right-4 md:right-8 z-20 w-11 h-11 rounded-full glass border border-white/20 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/15 transition-all"
+        >
+          <ChevronRight size={20} />
+        </button>
+      )}
+
       <motion.div
-        className="relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto"
-        initial={{ scale: 0.96, y: 16 }}
+        className={cn(
+          'relative z-10 w-full flex flex-col',
+          isVertical ? 'max-w-sm' : 'max-w-4xl',
+        )}
+        initial={{ scale: 0.93, y: 24 }}
         animate={{ scale: 1, y: 0 }}
-        exit={{ scale: 0.96, y: 16 }}
-        transition={{ duration: 0.25, ease: [0.25, 0.1, 0.25, 1] }}
+        exit={{ scale: 0.93, y: 24 }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         onClick={(e) => e.stopPropagation()}
       >
-        <GlassCard variant="lg" className="relative border-white/30">
+        <div
+          className={cn(
+            'relative rounded-3xl overflow-hidden bg-black shadow-panel',
+            isVertical ? 'aspect-[3/4] max-h-[75vh]' : 'aspect-video',
+          )}
+        >
+          <video
+            ref={videoRef}
+            src={video.videoSrc}
+            muted={muted}
+            playsInline
+            preload="auto"
+            className="w-full h-full object-contain"
+            onTimeUpdate={handleTimeUpdate}
+            onLoadedMetadata={() => {
+              if (videoRef.current) setDuration(videoRef.current.duration)
+            }}
+            onEnded={() => setPlaying(false)}
+          />
+
+          {/* Double-tap zones overlay */}
+          <div
+            className="absolute inset-0 z-10 flex"
+            onClick={handleVideoTap}
+            onTouchEnd={handleVideoTap}
+          >
+            {/* Left half — skip back */}
+            <div className="w-1/2 h-full flex items-center justify-center">
+              {skipAnim === 'left' && (
+                <div className="animate-ping text-white/80 font-heading font-bold text-sm bg-black/40 rounded-full px-3 py-1.5">
+                  -5s
+                </div>
+              )}
+            </div>
+            {/* Right half — skip forward */}
+            <div className="w-1/2 h-full flex items-center justify-center">
+              {skipAnim === 'right' && (
+                <div className="animate-ping text-white/80 font-heading font-bold text-sm bg-black/40 rounded-full px-3 py-1.5">
+                  +5s
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4">
+            <div
+              className="w-full h-2 bg-white/20 rounded-full mb-3 cursor-pointer group/bar touch-none"
+              onClick={seek}
+              onTouchStart={handleBarTouchStart}
+              onTouchMove={handleBarTouchMove}
+              onTouchEnd={handleBarTouchEnd}
+            >
+              <div
+                className="h-full bg-primary rounded-full relative group-hover/bar:h-1.5 transition-all"
+                style={{ width: `${progress}%` }}
+              >
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white shadow-glow opacity-0 group-hover/bar:opacity-100 transition-opacity" />
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={togglePlay}
+                className="text-white hover:text-primary transition-colors"
+              >
+                {playing ? (
+                  <Pause size={20} fill="currentColor" />
+                ) : (
+                  <Play size={20} fill="currentColor" />
+                )}
+              </button>
+              <span className="font-mono text-white/60 text-xs">
+                {formatTime(videoRef.current?.currentTime)} /{' '}
+                {formatTime(duration)}
+              </span>
+              <div className="flex-1" />
+              <button
+                onClick={() => setMuted((m) => !m)}
+                className="text-white/60 hover:text-white transition-colors"
+              >
+                {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+              </button>
+            </div>
+          </div>
+
           <button
             onClick={onClose}
-            className="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white/70 hover:text-white transition-colors z-20"
+            className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/50 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white/70 hover:text-white hover:bg-black/70 transition-all"
           >
             <X size={16} />
           </button>
+        </div>
 
-          {/* Video Player — click to play, no autoplay */}
-          {project.videoSrc ? (
-            <div className="aspect-[3/4] max-h-[50vh] w-full rounded-2xl overflow-hidden relative bg-black mb-6">
-              <video
-                ref={videoRef}
-                src={project.videoSrc}
-                muted={muted}
-                playsInline
-                preload="auto"
-                className="w-full h-full object-contain"
-                onTimeUpdate={() => {
-                  if (!videoRef.current) return
-                  const p = (videoRef.current.currentTime / videoRef.current.duration) * 100
-                  setProgress(isNaN(p) ? 0 : p)
-                }}
-                onLoadedMetadata={() => { if (videoRef.current) setDuration(videoRef.current.duration) }}
-                onEnded={() => setPlaying(false)}
-                onClick={togglePlay}
-              />
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4">
-                <div className="w-full h-1 bg-white/20 rounded-full mb-3 cursor-pointer" onClick={seek}>
-                  <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${progress}%` }} />
-                </div>
-                <div className="flex items-center gap-3">
-                  <button onClick={togglePlay} className="text-white hover:text-primary transition-colors">
-                    {playing ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
-                  </button>
-                  <span className="font-mono text-white/60 text-xs">
-                    {formatTime(videoRef.current?.currentTime)} / {formatTime(duration)}
-                  </span>
-                  <div className="flex-1" />
-                  <button onClick={() => setMuted(m => !m)} className="text-white/60 hover:text-white transition-colors">
-                    {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-                  </button>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="aspect-[3/4] max-h-[50vh] w-full rounded-2xl border-2 border-dashed border-white/20 flex items-center justify-center bg-white/5 mb-6">
-              <Play size={28} className="text-ice-cyan/70" />
-            </div>
-          )}
-
-          {/* Creator info */}
-          <div className="flex items-center gap-3 mb-4">
-            <CreatorAvatar handle={project.instagramHandle} name={project.creatorsInvolved || project.brand} size={32} />
-            <div>
-              <span className="font-heading font-bold text-white text-sm">{project.creatorsInvolved || project.brand}</span>
-              <a
-                href={`https://www.instagram.com/${project.instagramHandle}/`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1 text-white/50 text-xs hover:text-pink-400 transition-colors"
-              >
-                <Instagram size={10} className="text-pink-400/70" />
-                @{project.instagramHandle}
-              </a>
-            </div>
+        <div className="glass border border-white/10 rounded-2xl mt-3 px-5 py-3 flex items-center gap-4">
+          <CreatorAvatar handle={video.instagramHandle} name={video.creator} size={28} />
+          <div className="flex-1 min-w-0">
+            <span className="font-heading font-bold text-white text-sm truncate block">
+              {video.creator}
+            </span>
+            <a
+              href={`https://www.instagram.com/${video.instagramHandle}/`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-body text-white/50 text-xs hover:text-pink-400 transition-colors flex items-center gap-1"
+            >
+              <Instagram size={10} className="text-pink-400/70" />
+              @{video.instagramHandle}
+            </a>
           </div>
+        </div>
 
-          <span className="font-heading font-semibold text-xs tracking-[0.15em] uppercase text-ice-cyan block mb-2">
-            {project.category}
-          </span>
-          <h2 className="font-heading font-bold text-white text-2xl sm:text-3xl leading-tight mb-6">
-            {project.title}
-          </h2>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
-            {[
-              { label: 'Brand', value: project.brand },
-              { label: 'My Role', value: project.myRole },
-              { label: 'Platform', value: project.tags?.join(', ') || 'Multi-platform' },
-            ].map(({ label, value }) => (
-              <div key={label} className="bg-white/5 rounded-xl p-3 border border-white/10">
-                <span className="font-heading text-[9px] font-semibold tracking-widest uppercase text-white/40 block mb-1">{label}</span>
-                <span className="font-body text-white/90 text-xs font-medium">{value}</span>
-              </div>
-            ))}
-          </div>
-
-          <div className="space-y-3">
-            {[
-              { label: 'Objective', value: project.objective },
-              { label: 'Strategy', value: project.strategy },
-              { label: 'Creators Involved', value: project.creatorsInvolved },
-              { label: 'Campaign Outcome', value: project.outcome },
-            ].map(({ label, value }) => (
-              <div key={label} className="bg-white/5 rounded-xl p-4 border border-white/10">
-                <div className="font-heading text-[10px] font-semibold tracking-widest uppercase text-ice-cyan mb-1">{label}</div>
-                <p className="font-body text-white/80 text-sm leading-relaxed">{value}</p>
-              </div>
-            ))}
-          </div>
-        </GlassCard>
+        <p className="text-center text-white/25 text-[10px] font-body mt-2 tracking-wide hidden sm:block">
+          ← → to navigate · Space to play/pause · Esc to close
+        </p>
       </motion.div>
     </motion.div>
   )
 }
 
-/* ─── Main Portfolio Page ─── */
+/* ═══════════════════════════════════════════════════
+   MAIN PAGE
+   ═══════════════════════════════════════════════════ */
 export default function Portfolio() {
-  const [selected, setSelected] = useState(null)
-  const filtered = portfolioProjects
+  const [activeVideo, setActiveVideo] = useState(null)
+  const [showAll, setShowAll] = useState(false)
 
-  const openProject = (project) => {
-    setSelected(project)
-    window.history.pushState({ projectModal: true }, '')
+  const gridVideos = showAll ? allVideos : allVideos.slice(0, 8)
+  const hasMoreVideos = allVideos.length > 8
+
+  const currentIndex = activeVideo
+    ? allVideos.findIndex((v) => v.id === activeVideo.id)
+    : -1
+
+  // Open video — push history state so back button closes modal
+  const openVideo = (video) => {
+    setActiveVideo(video)
+    window.history.pushState({ videoModal: true }, '')
   }
 
-  const handleClose = useCallback(() => {
-    if (selected) {
-      window.history.back()
-    }
-  }, [selected])
+  // Close video — go back in history if we pushed a state
+  const closeVideo = useCallback(() => {
+    setActiveVideo(null)
+  }, [])
 
+  // Listen for browser back button to close modal
   useEffect(() => {
-    const handlePopState = () => {
-      if (selected) setSelected(null)
+    const handlePopState = (e) => {
+      if (activeVideo) {
+        setActiveVideo(null)
+      }
     }
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
-  }, [selected])
+  }, [activeVideo])
+
+  // Close via X button or Esc — go back in history instead of just closing
+  const handleClose = useCallback(() => {
+    if (activeVideo) {
+      window.history.back()
+    }
+  }, [activeVideo])
+
+  const prevVideo = () => {
+    if (currentIndex > 0) setActiveVideo(allVideos[currentIndex - 1])
+  }
+  const nextVideo = () => {
+    if (currentIndex < allVideos.length - 1)
+      setActiveVideo(allVideos[currentIndex + 1])
+  }
 
   return (
     <div className="min-h-screen pt-28 pb-24">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-
-        {/* Hero */}
+      <div className="max-w-6xl mx-auto px-4 space-y-16">
+        {/* —— PAGE HEADER —— */}
         <motion.div
-          className="text-center mb-12 max-w-3xl mx-auto"
-          initial={{ opacity: 0, y: 16 }}
+          className="text-center"
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         >
-          <span className="font-heading font-semibold text-xs tracking-[0.15em] uppercase text-ice-cyan/90 block mb-3">
-            Selected Work
+          <span className="section-overline block mb-4">
+            Campaign Portfolio
           </span>
-          <h1 className="font-heading font-bold text-white text-3xl sm:text-4xl lg:text-5xl xl:text-6xl leading-tight mb-4">
-            Portfolio &amp; Campaigns
+          <h1 className="font-heading font-bold text-white text-3xl sm:text-4xl md:text-5xl lg:text-6xl leading-tight mb-4">
+            My Creative
+            <br />
+            <span className="text-primary">Portfolio</span>
           </h1>
-          <p className="font-body text-sm sm:text-base text-white/70 leading-relaxed max-w-xl mx-auto">
-            Real influencer campaigns managed by Altamash Ansari — from creator sourcing and content strategy to end-to-end delivery and reporting.
+          <p className="font-body text-white/60 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+            Real campaigns. Real creators. Real results. A showcase of
+            influencer collaborations managed by Altamash Ansari for Offerzone
+            and partner brands.
           </p>
         </motion.div>
 
-        {/* Filter tabs removed — show all projects */}
+        {/* —— STATS STRIP —— */}
+        <motion.div
+          className="flex justify-center"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+        >
+          <div className="glass border border-white/10 rounded-full px-5 sm:px-8 py-2.5 sm:py-3">
+            <span className="font-heading font-semibold text-white/80 text-xs sm:text-sm">
+              Offerzone × Top Indian Creators
+            </span>
+          </div>
+        </motion.div>
 
-        {/* Project Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-          <AnimatePresence mode="popLayout">
-            {filtered.map((project, i) => (
-              <motion.div
-                key={project.id}
-                layout
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 16 }}
-                transition={{ duration: 0.3, delay: i * 0.04 }}
-              >
-                <PortfolioCard project={project} onClick={() => openProject(project)} />
+        {/* —— 3D CYLINDER CAROUSEL —— */}
+        <section>
+          <SectionHeading
+            overline="Featured Campaigns"
+            heading="Campaign Showcase"
+            subtitle="Scroll through all creator collaborations."
+            align="center"
+            className="mb-8"
+          />
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.7 }}
+          >
+            <CylinderCarousel videos={allVideos} />
+          </motion.div>
+        </section>
+
+        {/* —— ALL VIDEOS GRID (3:4) —— */}
+        <section>
+          <div className="flex items-center justify-between gap-4 mb-8 flex-wrap">
+            <SectionHeading
+              overline="All Campaigns"
+              heading="Creator Collaborations"
+            />
+            <div className="flex items-center gap-2 text-white/50 text-xs font-body">
+              <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+              <span>Click to watch</span>
+            </div>
+          </div>
+
+          <motion.div
+            key={showAll ? 'grid-all' : 'grid-partial'}
+            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"
+            initial="hidden"
+            animate="visible"
+            variants={staggerContainer}
+          >
+            {gridVideos.map((video, i) => (
+              <motion.div key={video.id} variants={fadeUp} custom={i * 0.06}>
+                <VideoCard video={video} onPlay={openVideo} />
               </motion.div>
             ))}
-          </AnimatePresence>
-        </div>
+          </motion.div>
 
-        {/* Case Study Modal */}
-        <AnimatePresence>
-          {selected && (
-            <CaseStudyModal project={selected} onClose={handleClose} />
+          {hasMoreVideos && (
+            <div className="flex justify-center mt-10">
+              <PrimaryButton
+                variant="ghost"
+                onClick={() => setShowAll((v) => !v)}
+              >
+                {showAll
+                  ? 'Show Less'
+                  : 'Show More'}
+              </PrimaryButton>
+            </div>
           )}
-        </AnimatePresence>
+        </section>
 
-        {/* CTA */}
-        <div className="mt-20 text-center">
-          <GlassCard variant="featured" className="max-w-xl mx-auto">
-            <span className="font-heading font-semibold text-xs tracking-[0.15em] uppercase text-ice-cyan/90 block mb-3">
-              Let's Build Together
+        {/* —— WORK WITH ME CTA —— */}
+        <section>
+          <GlassCard
+            variant="featured"
+            className="border-white/15 text-center max-w-2xl mx-auto"
+          >
+            <span className="section-overline block mb-4">
+              Start a Campaign
             </span>
-            <h2 className="font-heading font-bold text-white text-2xl sm:text-3xl leading-tight mb-4">
-              Have a Campaign in Mind?
+            <h2 className="font-heading font-bold text-white text-2xl sm:text-3xl md:text-4xl leading-tight mb-3">
+              Want Your Brand Featured
+              <br />
+              with Top Creators?
             </h2>
-            <p className="font-body text-white/70 text-sm leading-relaxed mb-6 max-w-md mx-auto">
-              Let's craft high-impact influencer partnerships and data-driven campaigns tailored to your brand's growth.
+            <p className="font-body text-white/60 text-sm leading-relaxed mb-7 max-w-sm mx-auto">
+              I manage end-to-end influencer campaigns – from creator sourcing
+              and negotiation to delivery and reporting.
             </p>
-            <PrimaryButton href="/contact" size="lg" icon={<ArrowUpRight size={18} />}>
-              Start a Conversation
-            </PrimaryButton>
+            <div className="flex flex-wrap gap-3 justify-center">
+              <PrimaryButton href="/contact" size="lg">
+                Book a Discovery Call
+              </PrimaryButton>
+              <PrimaryButton href="/experience" variant="ghost" size="lg">
+                View Experience
+              </PrimaryButton>
+            </div>
           </GlassCard>
-        </div>
-
+        </section>
       </div>
+
+      {/* —— VIDEO PLAYER MODAL —— */}
+      <AnimatePresence>
+        {activeVideo && (
+          <VideoModal
+            video={activeVideo}
+            onClose={handleClose}
+            onPrev={prevVideo}
+            onNext={nextVideo}
+            hasPrev={currentIndex > 0}
+            hasNext={currentIndex < allVideos.length - 1}
+          />
+        )}
+      </AnimatePresence>
     </div>
   )
 }
