@@ -1,24 +1,14 @@
 // src/data/media.js
 // Real influencer video assets from Altamash Ansari's campaigns
 
-// ── Video imports ──
-import videoJannat from '../assets/jannat zubair OZ 2.mp4'
-import videoAman from '../assets/Aman Sharma.mp4'
-import videoElvish from '../assets/elvsh.mp4'
-import videoFaisu from '../assets/faisu flipklart brand reel pakg v3.mp4'
-import videoShivam from '../assets/Shivam Malik_.mp4'
-import videoKuldeep1 from '../assets/Kuldeep 1.mp4'
-import videoKuldeep2 from '../assets/Kuldeep 2.mp4'
-import videoKataria from '../assets/Kataria_.mp4'
-import videoNazim from '../assets/Nazim Ahmed.mp4'
-import videoZayn from '../assets/Zayn round 2 hell.mp4'
-import videoMotivation from '../assets/A 2 Motivation_.mp4'
-import videoOfferzone from '../assets/offerzone sale video.mov'
-import videoSajid from '../assets/its_sajid_shaikh_20261009_040404138.mp4'
-import videoShivam2 from '../assets/shivammalik09_20261009_040210327.mp4'
-import videoKuldeep3 from '../assets/thekuldeepsinghania_20261009_040247318.mp4'
-import videoRajat from '../assets/rajat_9629_20261009_040347094.mp4'
-import videoJJ from '../assets/jj_mobile_world_20261009_040330631.mp4'
+// ── Video links ──
+// Paste each video's link into its `videoLink` field, exactly as you copied it:
+//   videoLink: 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view?usp=sharing',
+// Google Drive: in Drive, Share → General access → "Anyone with the link" (Viewer),
+//               otherwise visitors get a "request access" screen.
+// YouTube links work too (upload as "Unlisted", not "Private").
+// The comment after each field is the original video file it should be.
+// Entries left empty show a "Video coming soon" placeholder and can't be opened.
 
 export const influencerVideos = [
   {
@@ -28,7 +18,7 @@ export const influencerVideos = [
     instagramHandle: 'jannatzubair29',
     platform: 'Instagram',
     aspectRatio: '9:16',
-    videoSrc: videoJannat,
+    videoLink: 'https://drive.google.com/file/d/1fubiYC7c10n2zAc0sBIQrz-u2fe2EuHz/view', // jannat zubair OZ 2.mp4
     description: 'Brand collaboration campaign featuring Jannat Zubair for Offerzone — India\'s largest deals Telegram channel.',
     brand: 'Offerzone',
     featured: true,
@@ -41,7 +31,7 @@ export const influencerVideos = [
     instagramHandle: 'amansharma_0000',
     platform: 'Instagram',
     aspectRatio: '9:16',
-    videoSrc: videoAman,
+    videoLink: 'https://drive.google.com/file/d/1CRZOWdVx54g6PWikGZ-UhQ0utIgStNT0/view', // Aman Sharma.mp4
     description: 'Creator collaboration campaign managed by Altamash Ansari for Offerzone.',
     brand: 'Offerzone',
     featured: false,
@@ -54,7 +44,7 @@ export const influencerVideos = [
     instagramHandle: 'elvish_yadav',
     platform: 'Instagram',
     aspectRatio: '9:16',
-    videoSrc: videoElvish,
+    videoLink: 'https://drive.google.com/file/d/1zUj__Q8uI842IrNMwHx4N1-pQVNypkSq/view', // elvsh.mp4
     description: 'High-impact influencer campaign featuring Elvish Yadav.',
     brand: 'Offerzone',
     featured: false,
@@ -67,7 +57,7 @@ export const influencerVideos = [
     instagramHandle: 'mr_faisu_07',
     platform: 'Instagram',
     aspectRatio: '9:16',
-    videoSrc: videoFaisu,
+    videoLink: 'https://drive.google.com/file/d/1WM3j2gsnkTb9BHCDCs-B7C5mnmGM1lqW/view', // faisu flipklart brand reel pakg v3.mp4
     description: 'Flipkart brand campaign reel featuring top influencer Faisu. Package collaboration managed by Altamash.',
     brand: 'Flipkart',
     featured: false,
@@ -80,7 +70,7 @@ export const influencerVideos = [
     instagramHandle: 'shivammalik09',
     platform: 'Instagram',
     aspectRatio: '9:16',
-    videoSrc: videoShivam,
+    videoLink: 'https://drive.google.com/file/d/1Ao18LWQD98sKoTjFZqvTWPIDLwb9_-as/view', // Shivam Malik_.mp4
     description: 'Creator collaboration campaign featuring Shivam Malik.',
     brand: 'Offerzone',
     featured: false,
@@ -93,7 +83,7 @@ export const influencerVideos = [
     instagramHandle: 'thekuldeepsinghania',
     platform: 'Instagram',
     aspectRatio: '9:16',
-    videoSrc: videoKuldeep1,
+    videoLink: 'https://drive.google.com/file/d/1if4hU5rq7etXnscaglFPyZTsj0zYj2rl/view', // Kuldeep 1.mp4
     description: 'Influencer marketing collaboration with Kuldeep Singhania for Offerzone.',
     brand: 'Offerzone',
     featured: false,
@@ -106,7 +96,7 @@ export const influencerVideos = [
     instagramHandle: 'corrupt_tuber',
     platform: 'Instagram',
     aspectRatio: '9:16',
-    videoSrc: videoKataria,
+    videoLink: 'https://drive.google.com/file/d/1Gf2rRH-QlAk8FFdTuwqQR5Ej3b9_AZRJ/view', // Kataria_.mp4
     description: 'Creator campaign featuring Kataria, managed end-to-end by Altamash Ansari.',
     brand: 'Offerzone',
     featured: false,
@@ -119,7 +109,7 @@ export const influencerVideos = [
     instagramHandle: 'nazim4hmed',
     platform: 'Instagram',
     aspectRatio: '9:16',
-    videoSrc: videoNazim,
+    videoLink: 'https://drive.google.com/file/d/1kkYhRqfOVUKO5bl4wsOZLd8KoqM-PLfa/view', // Nazim Ahmed.mp4
     description: 'Influencer campaign featuring Nazim Ahmed for Offerzone.',
     brand: 'Offerzone',
     featured: false,
@@ -131,8 +121,8 @@ export const influencerVideos = [
     creator: 'Offerzone',
     instagramHandle: 'offerzone_deal',
     platform: 'Telegram / Instagram',
-    aspectRatio: '16:9',
-    videoSrc: videoOfferzone,
+    aspectRatio: '9:16',
+    videoLink: 'https://drive.google.com/file/d/1pTJFNwP6aEK-Xf6L86azVtwYq6m6NVS1/view', // offerzone sale video.mov
     description: 'Official Offerzone sale campaign video — 15M+ subscriber Telegram channel, India\'s largest deals community.',
     brand: 'Offerzone',
     featured: false,
@@ -145,7 +135,7 @@ export const influencerVideos = [
     instagramHandle: 'round2hell',
     platform: 'Instagram',
     aspectRatio: '9:16',
-    videoSrc: videoZayn,
+    videoLink: 'https://drive.google.com/file/d/1IkK4zKZ7EMNvuSw5s-X-34KxYJKgLAIU/view', // Zayn round 2 hell.mp4
     description: 'Creator collaboration campaign featuring Zayn.',
     brand: 'Offerzone',
     featured: false,
@@ -158,7 +148,7 @@ export const influencerVideos = [
     instagramHandle: 'arvind.aroraj',
     platform: 'YouTube',
     aspectRatio: '9:16',
-    videoSrc: videoMotivation,
+    videoLink: 'https://drive.google.com/file/d/1bM0zAkfgdNDNK5nZiZoc4u2yc2zatVWm/view', // A 2 Motivation_.mp4
     description: 'Motivational creator collaboration managed by Altamash Ansari.',
     brand: 'Offerzone',
     featured: false,
@@ -171,7 +161,7 @@ export const influencerVideos = [
     instagramHandle: 'its_sajid_shaikh',
     platform: 'Instagram',
     aspectRatio: '9:16',
-    videoSrc: videoSajid,
+    videoLink: 'https://drive.google.com/file/d/1CzMMCUKKeMsh8a9pKg5KoiJNKuCKNk94/view', // its_sajid_shaikh_20261009_040404138.mp4
     description: 'Influencer collaboration featuring Sajid Shaikh.',
     brand: 'Offerzone',
     featured: false,
@@ -184,7 +174,7 @@ export const influencerVideos = [
     instagramHandle: 'shivammalik09',
     platform: 'Instagram',
     aspectRatio: '9:16',
-    videoSrc: videoShivam2,
+    videoLink: 'https://drive.google.com/file/d/1U-62kgJ26S9g9zMtxqQUeM78E4HlR40H/view', // shivammalik09_20261009_040210327.mp4
     description: 'Second creator collaboration reel with Shivam Malik.',
     brand: 'Offerzone',
     featured: false,
@@ -197,7 +187,7 @@ export const influencerVideos = [
     instagramHandle: 'thekuldeepsinghania',
     platform: 'Instagram',
     aspectRatio: '9:16',
-    videoSrc: videoKuldeep2,
+    videoLink: 'https://drive.google.com/file/d/1npOQY1f3P_m-Ab3OYunlHTFVE_2r0aLS/view', // Kuldeep 2.mp4
     description: 'Second campaign reel featuring Kuldeep Singhania.',
     brand: 'Offerzone',
     featured: false,
@@ -210,7 +200,7 @@ export const influencerVideos = [
     instagramHandle: 'thekuldeepsinghania',
     platform: 'Instagram',
     aspectRatio: '9:16',
-    videoSrc: videoKuldeep3,
+    videoLink: 'https://drive.google.com/file/d/1coiP7yH7i-1ZVZgTHQd7k138D_xNXXRj/view', // thekuldeepsinghania_20261009_040247318.mp4
     description: 'Third campaign reel with Kuldeep Singhania.',
     brand: 'Offerzone',
     featured: false,
@@ -223,7 +213,7 @@ export const influencerVideos = [
     instagramHandle: 'rajat_9629',
     platform: 'Instagram',
     aspectRatio: '9:16',
-    videoSrc: videoRajat,
+    videoLink: 'https://drive.google.com/file/d/19Tx_ZsJcwfU6CgBfE1mbWf8wF_dnDg-8/view', // rajat_9629_20261009_040347094.mp4
     description: 'Creator collaboration campaign featuring Rajat.',
     brand: 'Offerzone',
     featured: false,
@@ -236,7 +226,7 @@ export const influencerVideos = [
     instagramHandle: 'jj_mobile_world',
     platform: 'YouTube',
     aspectRatio: '9:16',
-    videoSrc: videoJJ,
+    videoLink: 'https://drive.google.com/file/d/19fQgbbwC5Re_7o6ZZi1wQ69tJzidP5JW/view', // jj_mobile_world_20261009_040330631.mp4
     description: 'Tech creator collaboration with JJ Mobile World.',
     brand: 'Offerzone',
     featured: false,
