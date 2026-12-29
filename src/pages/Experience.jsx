@@ -1,360 +1,279 @@
 // src/pages/Experience.jsx
 import { motion } from 'framer-motion'
 import { Calendar, MapPin, ChevronRight, ArrowUpRight, Sparkles, ExternalLink } from 'lucide-react'
-import GlassCard from '../components/ui/GlassCard'
 import PrimaryButton from '../components/ui/PrimaryButton'
-import { fadeUp, staggerContainer, slideInLeft, slideInRight } from '../hooks/useScrollReveal'
+import { fadeUp, fadeIn, staggerContainer } from '../hooks/useScrollReveal'
 import { experiences, stats } from '../data/experience'
 import { cn } from '../utils/cn'
 import results1 from '../assets/Results-1.png'
 import results2 from '../assets/Results-2.png'
 import results3 from '../assets/Results-3.png'
 
-const colorBadgeStyles = {
-  primary: 'bg-primary/20 text-ice-cyan border-primary/50 shadow-[0_0_12px_rgba(0,188,235,0.25)]',
-  ocean: 'bg-ocean/30 text-cloud border-ice-cyan/40',
-  'deep-teal': 'bg-deep-teal/40 text-ice-cyan border-ice-cyan/30',
-}
+const wrap = 'max-w-[1400px] mx-auto px-5 md:px-8'
 
-function ExperienceCard({ exp }) {
+/* One role = one full-width row. The primary role is set on a cyan block. */
+function ExperienceRow({ exp, index }) {
   const isHighlight = exp.highlight
 
   return (
-    <GlassCard
-      variant={isHighlight ? 'featured' : 'lg'}
+    <motion.article
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, margin: '-60px' }}
+      variants={fadeUp}
       className={cn(
-        'relative overflow-hidden transition-all duration-300 text-left',
-        isHighlight
-          ? 'border-primary/60 bg-white/[0.22] shadow-panel ring-1 ring-primary/40'
-          : 'border-white/30 hover:border-white/45'
+        'grid lg:grid-cols-12 gap-8 lg:gap-12',
+        isHighlight ? 'band-cyan p-6 sm:p-10 lg:p-12' : 'border-t-2 border-white py-12 md:py-14',
       )}
     >
-      {/* Ambient glow for highlighted card */}
-      {isHighlight && (
-        <div className="absolute -top-24 -right-24 w-52 h-52 bg-primary/25 rounded-full blur-3xl pointer-events-none" />
-      )}
-
-      {/* Card Header & Badges */}
-      <div className="relative z-10 flex flex-wrap items-start justify-between gap-3 mb-5">
-        <div>
-          <div className="flex flex-wrap items-center gap-2 mb-2">
-            <span
-              className={cn(
-                'font-heading font-bold text-[10px] tracking-[0.15em] uppercase px-3 py-1 rounded-full border',
-                colorBadgeStyles[exp.color] || colorBadgeStyles.primary
-              )}
-            >
-              {exp.badge}
+      {/* Left: when, where */}
+      <div className="lg:col-span-4 flex flex-col gap-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={cn('sticker', isHighlight && 'sticker-ink')}>{exp.badge}</span>
+          {isHighlight && (
+            <span className="sticker sticker-paper">
+              <Sparkles size={12} />
+              Primary Role
             </span>
-            {isHighlight && (
-              <span className="inline-flex items-center gap-1 font-heading font-bold text-[10px] tracking-wider uppercase text-white bg-white/20 border border-white/35 px-3 py-1 rounded-full shadow-sm backdrop-blur-sm">
-                <Sparkles size={11} className="text-ice-cyan" />
-                Primary Role
-              </span>
-            )}
-          </div>
-
-          <h3 className="font-heading font-bold text-white text-xl sm:text-2xl leading-tight">
-            {exp.role}
-          </h3>
-          <p className="font-heading font-semibold text-ice-cyan text-sm sm:text-base mt-1">
-            {exp.company}
-          </p>
-          <p className="font-body text-white/60 text-xs sm:text-sm mt-0.5">
-            {exp.companyDesc}
-          </p>
+          )}
         </div>
-
-        <div className="text-left sm:text-right shrink-0 pt-1 font-body text-xs text-white/65 space-y-1">
-          <div className="flex items-center sm:justify-end gap-1.5">
-            <Calendar size={13} className="text-ice-cyan shrink-0" />
-            <span>{exp.period}</span>
+        <div className="cond text-white text-[48px] md:text-[64px] leading-[0.85]">
+          <span className="text-primary">{String(index + 1).padStart(2, '0')}</span>
+        </div>
+        <div className="space-y-1.5 text-white/80 text-[15px]">
+          <div className="flex items-center gap-2">
+            <Calendar size={15} className="shrink-0" />
+            <span className="semi">{exp.period}</span>
           </div>
-          <div className="flex items-center sm:justify-end gap-1.5">
-            <MapPin size={13} className="text-ice-cyan shrink-0" />
+          <div className="flex items-center gap-2">
+            <MapPin size={15} className="shrink-0" />
             <span>{exp.location}</span>
           </div>
         </div>
       </div>
 
-      {/* Responsibilities */}
-      <div className="relative z-10 mb-6">
-        <h4 className="font-heading text-xs font-semibold uppercase tracking-wider text-white/50 mb-3">
+      {/* Right: role, what he did */}
+      <div className="lg:col-span-8">
+        <h3 className="text-white text-[40px] sm:text-[56px] md:text-[68px] leading-[0.88]">
+          {exp.role}
+        </h3>
+        <p className="semi text-primary text-lg md:text-xl mt-4">
+          {exp.company}
+        </p>
+        <p className="text-white/70 text-[15px] mt-1">
+          {exp.companyDesc}
+        </p>
+
+        <h4 className="semi text-white text-[14px] mt-8 mb-3">
           Key Responsibilities &amp; Deliverables
         </h4>
-        <ul className="space-y-2.5">
+        <ul className="border-t-2 border-white/25">
           {exp.responsibilities.map((r, ri) => (
             <li
               key={ri}
-              className="flex items-start gap-2.5 font-body text-white/75 text-xs sm:text-sm leading-relaxed"
+              className="flex items-start gap-2.5 border-b-2 border-white/15 py-3 text-white/85 text-[15px] md:text-base leading-snug"
             >
-              <ChevronRight
-                size={15}
-                className={cn('shrink-0 mt-0.5', isHighlight ? 'text-primary' : 'text-ice-cyan/70')}
-              />
+              <ChevronRight size={17} strokeWidth={2.5} className="shrink-0 mt-0.5 text-primary" />
               <span>{r}</span>
             </li>
           ))}
         </ul>
-      </div>
 
-      {/* Skills tags */}
-      <div className="relative z-10 pt-4 border-t border-white/10">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 mt-6">
           {exp.skills.map((skill) => (
             <span
               key={skill}
-              className="font-heading text-[10px] sm:text-[11px] font-medium tracking-wider uppercase text-white/80 bg-white/10 hover:bg-white/15 border border-white/15 rounded-full px-3 py-1 transition-colors"
+              className="semi text-[12px] text-white px-3 py-1.5 shadow-[inset_0_0_0_1.5px_rgb(var(--fg))]"
             >
               {skill}
             </span>
           ))}
         </div>
       </div>
-    </GlassCard>
+    </motion.article>
   )
 }
 
 export default function Experience() {
   return (
-    <div className="min-h-screen pt-28 pb-24">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-24">
+    <div className="min-h-screen">
 
-        {/* ── 1. HERO HEADER ── */}
-        <section className="text-center">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-60px' }}
-            variants={staggerContainer}
-            className="max-w-3xl mx-auto flex flex-col items-center"
-          >
-            <motion.span
-              variants={fadeUp}
-              custom={0}
-              className="section-overline block mb-3"
-            >
+      {/* ── 1. HERO HEADER ── */}
+      <section className="band-paper pt-16 md:pt-[72px]">
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          variants={staggerContainer}
+          className={cn(wrap, 'pt-12 md:pt-16 pb-14 md:pb-20 grid lg:grid-cols-12 gap-8 items-end')}
+        >
+          <div className="lg:col-span-8">
+            <motion.span variants={fadeIn} custom={0} className="section-overline -rotate-2 mb-6">
               Career Journey
             </motion.span>
             <motion.h1
               variants={fadeUp}
-              custom={0.1}
-              className="font-heading font-bold text-white text-4xl sm:text-5xl md:text-6xl leading-[1.1] mb-6 tracking-tight"
+              custom={0.08}
+              className="text-white"
+              style={{ fontSize: 'clamp(64px, 11vw, 184px)' }}
             >
               Experience &amp; Expertise
             </motion.h1>
-            <motion.p
-              variants={fadeUp}
-              custom={0.2}
-              className="font-body text-white/75 text-base sm:text-lg md:text-xl leading-relaxed max-w-2xl mx-auto"
-            >
-              4+ years of building campaigns, creator networks, and high-impact commercial outcomes in the influencer marketing space.
-            </motion.p>
-          </motion.div>
-        </section>
+          </div>
+          <motion.p
+            variants={fadeIn}
+            custom={0.2}
+            className="lg:col-span-4 text-white text-xl leading-snug font-medium max-w-md lg:pb-3"
+          >
+            4+ years of building campaigns, creator networks, and high-impact commercial outcomes in the influencer marketing space.
+          </motion.p>
+        </motion.div>
+      </section>
 
-        {/* ── 2. STATS ROW ── */}
-        <section>
+      {/* ── 2. STATS ROW ── */}
+      <section className="band-ink">
+        <motion.div
+          className={cn(wrap, 'py-14 md:py-20 grid grid-cols-2 lg:grid-cols-4 gap-y-10')}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-60px' }}
+          variants={staggerContainer}
+        >
+          {stats.map(({ number, label }, i) => (
+            <motion.div
+              key={label}
+              variants={fadeUp}
+              custom={i * 0.06}
+              className={cn('pr-4', i % 2 === 1 && 'border-l-2 border-white/15 pl-4 md:pl-6', i === 2 && 'lg:border-l-2 lg:border-white/15 lg:pl-6')}
+            >
+              <div className="cond text-cyan text-[68px] sm:text-[88px] lg:text-[92px] xl:text-[120px] leading-[0.82]">
+                {number}
+              </div>
+              <div className="semi text-white text-[14px] md:text-[16px] mt-3 max-w-[20ch]">
+                {label}
+              </div>
+            </motion.div>
+          ))}
+        </motion.div>
+      </section>
+
+      {/* ── 3. TIMELINE ── */}
+      <section className="band-paper">
+        <div className={cn(wrap, 'py-16 md:py-24 space-y-0')}>
+          {experiences.map((exp, i) => (
+            <ExperienceRow key={exp.id} exp={exp} index={i} />
+          ))}
+          <div className="border-t-2 border-white" />
+        </div>
+      </section>
+
+      {/* ── 4. OFFERZONE RESULTS ── */}
+      <section className="band-ink">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-60px' }}
+          variants={staggerContainer}
+          className={cn(wrap, 'py-20 md:py-28')}
+        >
+          <motion.div variants={fadeUp} custom={0} className="grid lg:grid-cols-12 gap-8 items-end mb-12 md:mb-16">
+            <div className="lg:col-span-8">
+              <span className="section-overline -rotate-2 mb-6">Proven Results</span>
+              <h2 className="text-white text-[clamp(2.75rem,7vw,6.25rem)]">
+                Offerzone Growth Through<br className="hidden sm:inline" /> Influencer Marketing
+              </h2>
+            </div>
+            <p className="lg:col-span-4 text-white/80 text-[17px] leading-snug max-w-md lg:pb-2">
+              Grew Offerzone into India's largest deals community through strategic influencer partnerships. Here are the results — see for yourself.
+            </p>
+          </motion.div>
+
+          {/* Results Images */}
           <motion.div
-            className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-60px' }}
+            className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 items-start"
             variants={staggerContainer}
           >
-            {stats.map(({ number, label }, i) => (
-              <motion.div key={label} variants={fadeUp} custom={i * 0.08}>
-                <GlassCard hover className="text-center p-6 sm:p-8 flex flex-col items-center justify-center h-full">
-                  <div className="font-heading font-bold text-3xl sm:text-4xl md:text-5xl mb-2 tracking-tight text-white">
-                    {number}
-                  </div>
-                  <div className="font-heading text-white/65 text-xs sm:text-sm font-semibold tracking-wider uppercase">
-                    {label}
-                  </div>
-                </GlassCard>
+            {[results1, results2, results3].map((img, i) => (
+              <motion.div
+                key={i}
+                variants={fadeUp}
+                custom={i * 0.08}
+                className={cn('bg-snow p-2', i === 1 && 'sm:mt-10', i % 2 === 0 ? 'sm:-rotate-1' : 'sm:rotate-1')}
+              >
+                <img
+                  src={img}
+                  alt={`Offerzone Growth Result ${i + 1}`}
+                  className="w-full h-auto object-contain"
+                  loading="lazy"
+                />
               </motion.div>
             ))}
           </motion.div>
-        </section>
 
-        {/* ── 3. TIMELINE ── */}
-        <section className="relative">
-          {/* Vertical centre timeline line (desktop) */}
-          <div className="hidden md:block absolute left-1/2 top-8 bottom-8 w-[2px] bg-gradient-to-b from-primary via-white/30 to-white/10 -translate-x-1/2 pointer-events-none" />
-
-          <div className="space-y-12 md:space-y-16">
-            {experiences.map((exp, i) => {
-              const isLeft = i % 2 === 0
-              return (
-                <div key={exp.id} className="relative">
-                  {/* Timeline Node Dot (desktop) */}
-                  <div
-                    className={cn(
-                      'hidden md:flex absolute left-1/2 top-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 z-20 items-center justify-center transition-all duration-300',
-                      exp.highlight
-                        ? 'w-6 h-6 bg-primary border-white shadow-[0_0_20px_rgba(0,188,235,1)] scale-110'
-                        : 'w-4 h-4 bg-ocean border-white/80 shadow-[0_0_10px_rgba(0,188,235,0.4)]'
-                    )}
-                  >
-                    <div className={cn('rounded-full', exp.highlight ? 'w-2 h-2 bg-white' : 'w-1.5 h-1.5 bg-ice-cyan')} />
-                  </div>
-
-                  <div className="md:grid md:grid-cols-2 md:gap-12 items-start">
-                    {/* Left slot */}
-                    <div className={cn(isLeft ? 'block' : 'hidden md:block md:invisible')} aria-hidden={!isLeft}>
-                      {isLeft && (
-                        <motion.div
-                          initial="hidden"
-                          whileInView="visible"
-                          viewport={{ once: true, margin: '-60px' }}
-                          variants={slideInLeft}
-                          className="md:pr-6"
-                        >
-                          <ExperienceCard exp={exp} />
-                        </motion.div>
-                      )}
-                    </div>
-
-                    {/* Right slot */}
-                    <div className={cn(!isLeft ? 'block' : 'hidden md:block md:invisible')} aria-hidden={isLeft}>
-                      {!isLeft && (
-                        <motion.div
-                          initial="hidden"
-                          whileInView="visible"
-                          viewport={{ once: true, margin: '-60px' }}
-                          variants={slideInRight}
-                          className="md:pl-6"
-                        >
-                          <ExperienceCard exp={exp} />
-                        </motion.div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </section>
-
-        {/* ── 4. OFFERZONE RESULTS ── */}
-        <section>
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-60px' }}
-            variants={staggerContainer}
-          >
-            <motion.div variants={fadeUp} custom={0} className="text-center mb-10">
-              <span className="section-overline block mb-3">Proven Results</span>
-              <h2 className="font-heading font-bold text-white text-3xl sm:text-4xl md:text-5xl leading-tight mb-4">
-                Offerzone Growth Through<br className="hidden sm:inline" /> Influencer Marketing
-              </h2>
-              <p className="font-body text-white/70 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-                Grew Offerzone into India's largest deals community through strategic influencer partnerships. Here are the results — see for yourself.
-              </p>
-            </motion.div>
-
-            {/* Results Images */}
-            <motion.div
-              className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-10"
-              variants={staggerContainer}
-            >
-              {[results1, results2, results3].map((img, i) => (
-                <motion.div key={i} variants={fadeUp} custom={i * 0.1}>
-                  <GlassCard hover className="p-2 sm:p-3 overflow-hidden">
-                    <div className="rounded-xl overflow-hidden">
-                      <img
-                        src={img}
-                        alt={`Offerzone Growth Result ${i + 1}`}
-                        className="w-full h-auto object-contain rounded-xl"
-                        loading="lazy"
-                      />
-                    </div>
-                  </GlassCard>
-                </motion.div>
-              ))}
-            </motion.div>
-
-            {/* Offerzone Links */}
-            <motion.div variants={fadeUp} custom={0.3}>
-              <GlassCard variant="featured" className="border-white/25 max-w-2xl mx-auto">
-                <div className="text-center mb-6">
-                  <span className="font-heading font-semibold text-xs tracking-[0.15em] uppercase text-ice-cyan/90 block mb-2">
-                    See The Community
+          {/* Offerzone Links */}
+          <motion.div variants={fadeUp} custom={0.2} className="mt-16 md:mt-20 border-t-2 border-white pt-8 grid lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-4">
+              <span className="sticker mb-4">
+                See The Community
+              </span>
+              <h3 className="text-white text-[40px] md:text-[52px]">
+                Check Out Offerzone Live
+              </h3>
+            </div>
+            <div className="lg:col-span-8 grid sm:grid-cols-3 gap-3">
+              {[
+                { href: 'https://offerzone.in/Telegram', label: 'Offerzone Telegram' },
+                { href: 'https://offerzone.in/WhatsApp', label: 'Offerzone WhatsApp' },
+                { href: 'https://www.instagram.com/offerzone_deal', label: '@offerzone_deal' },
+              ].map(({ href, label }) => (
+                <a
+                  key={href}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center justify-between gap-3 bg-white/10 hover:bg-cyan hover:text-ink px-5 py-5 transition-colors"
+                >
+                  <span className="semi text-white group-hover:text-ink text-[15px]">
+                    {label}
                   </span>
-                  <h3 className="font-heading font-bold text-white text-xl sm:text-2xl leading-tight">
-                    Check Out Offerzone Live
-                  </h3>
-                </div>
-                <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                  <a
-                    href="https://offerzone.in/Telegram"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="glass border border-white/20 rounded-xl px-5 py-3 flex items-center justify-center gap-2 hover:bg-white/10 hover:border-white/40 transition-all group"
-                  >
-                    <ExternalLink size={14} className="text-ice-cyan" />
-                    <span className="font-heading font-semibold text-white/80 text-xs sm:text-sm group-hover:text-white transition-colors">
-                      Offerzone Telegram
-                    </span>
-                  </a>
-                  <a
-                    href="https://offerzone.in/WhatsApp"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="glass border border-white/20 rounded-xl px-5 py-3 flex items-center justify-center gap-2 hover:bg-white/10 hover:border-white/40 transition-all group"
-                  >
-                    <ExternalLink size={14} className="text-ice-cyan" />
-                    <span className="font-heading font-semibold text-white/80 text-xs sm:text-sm group-hover:text-white transition-colors">
-                      Offerzone WhatsApp
-                    </span>
-                  </a>
-                  <a
-                    href="https://www.instagram.com/offerzone_deal"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="glass border border-white/20 rounded-xl px-5 py-3 flex items-center justify-center gap-2 hover:bg-white/10 hover:border-white/40 transition-all group"
-                  >
-                    <ExternalLink size={14} className="text-pink-400/70" />
-                    <span className="font-heading font-semibold text-white/80 text-xs sm:text-sm group-hover:text-white transition-colors">
-                      @offerzone_deal
-                    </span>
-                  </a>
-                </div>
-              </GlassCard>
-            </motion.div>
+                  <ExternalLink size={16} className="text-cyan group-hover:text-ink shrink-0" />
+                </a>
+              ))}
+            </div>
           </motion.div>
-        </section>
+        </motion.div>
+      </section>
 
-        {/* ── 5. BOTTOM CTA ── */}
-        <section className="text-center">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-60px' }}
-            variants={fadeUp}
-          >
-            <GlassCard variant="featured" className="max-w-3xl mx-auto border-white/35">
-              <span className="section-overline block mb-3">Work With Me</span>
-              <h2 className="font-heading font-bold text-white text-3xl sm:text-4xl md:text-5xl leading-tight mb-4">
-                Ready to Run Your Next Campaign?
-              </h2>
-              <p className="font-body text-white/70 text-sm md:text-base mb-8 max-w-lg mx-auto leading-relaxed">
-                From strategic creator discovery to high-scale execution and ROI optimization, I bring proven experience to every partnership.
-              </p>
-              <div className="flex flex-wrap gap-4 justify-center">
-                <PrimaryButton href="/contact" size="lg" icon={<ArrowUpRight size={18} />}>
-                  Book a Discovery Call
-                </PrimaryButton>
-                <PrimaryButton href="/portfolio" variant="ghost" size="lg">
-                  View My Work
-                </PrimaryButton>
-              </div>
-            </GlassCard>
-          </motion.div>
-        </section>
+      {/* ── 5. BOTTOM CTA ── */}
+      <section className="band-cyan">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-60px' }}
+          variants={fadeIn}
+          className={cn(wrap, 'py-20 md:py-28 grid md:grid-cols-12 gap-10 items-end')}
+        >
+          <div className="md:col-span-8">
+            <span className="section-overline -rotate-2 mb-6">Work With Me</span>
+            <h2 className="text-white text-[clamp(3rem,8vw,7.5rem)]">
+              Ready to Run Your Next Campaign?
+            </h2>
+          </div>
+          <div className="md:col-span-4">
+            <p className="text-white text-lg leading-snug mb-7 font-medium">
+              From strategic creator discovery to high-scale execution and ROI optimization, I bring proven experience to every partnership.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <PrimaryButton href="/contact" size="lg" icon={<ArrowUpRight size={18} strokeWidth={2.5} />}>
+                Book a Discovery Call
+              </PrimaryButton>
+              <PrimaryButton href="/portfolio" variant="ghost" size="lg">
+                View My Work
+              </PrimaryButton>
+            </div>
+          </div>
+        </motion.div>
+      </section>
 
-      </div>
     </div>
   )
 }

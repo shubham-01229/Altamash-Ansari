@@ -4,6 +4,7 @@ import { NavLink, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Menu, X, Home, User, Briefcase, FolderOpen, Mail, ArrowUpRight } from 'lucide-react'
 import { cn } from '../../utils/cn'
+import logoImg from '../../assets/logo.png'
 
 const navLinks = [
   { label: 'Home',       to: '/',           icon: Home },
@@ -14,7 +15,6 @@ const navLinks = [
 ]
 
 export default function Navbar() {
-  const [scrolled, setScrolled]     = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const location = useLocation()
 
@@ -23,54 +23,22 @@ export default function Navbar() {
 
   // Lock body scroll when drawer is open
   useEffect(() => {
-    if (drawerOpen) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = ''
-    }
+    document.body.style.overflow = drawerOpen ? 'hidden' : ''
     return () => { document.body.style.overflow = '' }
   }, [drawerOpen])
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
   return (
     <>
-      {/* ── Top Bar ── */}
-      <motion.header
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0,   opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className={cn(
-          'fixed top-5 left-1/2 -translate-x-1/2 z-50',
-          'transition-all duration-500',
-          // Mobile: just the hamburger, no bar
-          'md:w-[calc(100%-32px)] md:max-w-5xl md:px-5 md:py-3 md:rounded-full',
-          scrolled
-            ? 'md:bg-white/20 md:backdrop-blur-2xl md:border md:border-white/40 md:shadow-panel'
-            : 'md:bg-white/10 md:backdrop-blur-xl md:border md:border-white/25 md:shadow-glass',
-        )}
-      >
-        <div className="flex items-center justify-between gap-6 md:flex">
-          {/* Hamburger — mobile only, floating */}
-          <button
-            onClick={() => setDrawerOpen(v => !v)}
-            className="md:hidden fixed top-5 right-4 z-50 p-2.5 rounded-full glass-md border border-white/25 text-white hover:bg-white/15 transition-colors shadow-panel"
-            aria-label="Toggle menu"
-          >
-            {drawerOpen ? <X size={18} /> : <Menu size={18} />}
-          </button>
-
-          {/* Brand — hidden on mobile, shown on desktop */}
-          <NavLink to="/" className="hidden md:block font-heading font-bold text-white text-lg tracking-widest uppercase shrink-0">
-            ALTAMASH.
+      {/* ── Top Bar: always ink, so the logo shows in its real colours ── */}
+      <header className="band-ink fixed top-0 inset-x-0 z-50">
+        <div className="max-w-[1400px] mx-auto px-5 md:px-8 h-16 md:h-[72px] flex items-center justify-between gap-4 lg:gap-6">
+          {/* Brand */}
+          <NavLink to="/" className="shrink-0" aria-label="Altamash Ansari — home">
+            <img src={logoImg} alt="Altamash Ansari" className="h-8 md:h-9 w-auto select-none" draggable={false} />
           </NavLink>
 
           {/* Desktop Nav Links */}
-          <nav className="hidden md:flex items-center gap-7">
+          <nav className="hidden md:flex items-center gap-1">
             {navLinks.map(({ label, to }) => (
               <NavLink
                 key={to}
@@ -78,8 +46,8 @@ export default function Navbar() {
                 end={to === '/'}
                 className={({ isActive }) =>
                   cn(
-                    'font-heading font-medium text-[13px] tracking-wide transition-colors duration-200',
-                    isActive ? 'text-white' : 'text-white/65 hover:text-white/90',
+                    'semi whitespace-nowrap text-[13px] lg:text-[14px] px-2.5 lg:px-3.5 py-2 transition-colors duration-150',
+                    isActive ? 'bg-cyan text-ink' : 'text-white/75 hover:text-white',
                   )
                 }
               >
@@ -91,102 +59,85 @@ export default function Navbar() {
           {/* CTA */}
           <a
             href="/contact"
-            className="hidden md:inline-flex btn-primary text-xs px-5 py-2.5"
+            className="hidden md:inline-flex items-center gap-2 whitespace-nowrap bg-cyan text-ink semi text-[13px] lg:text-[14px] px-4 lg:px-5 py-3 hover:bg-paper transition-colors"
           >
             Book a Call
+            <ArrowUpRight size={15} strokeWidth={2.5} />
           </a>
 
-          {/* Spacer removed — hamburger is now fixed positioned */}
+          {/* Hamburger — mobile only */}
+          <button
+            onClick={() => setDrawerOpen(v => !v)}
+            className="md:hidden w-11 h-11 -mr-2 flex items-center justify-center text-white"
+            aria-label="Toggle menu"
+            aria-expanded={drawerOpen}
+          >
+            {drawerOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
         </div>
-      </motion.header>
+      </header>
 
-      {/* ── Slide-in Mobile Drawer ── */}
+      {/* ── Mobile menu: full-screen ink sheet with big type ── */}
       <AnimatePresence>
         {drawerOpen && (
-          <>
-            {/* Backdrop overlay */}
-            <motion.div
-              key="drawer-backdrop"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="fixed inset-0 z-40 bg-navy/60 backdrop-blur-sm"
-              onClick={() => setDrawerOpen(false)}
-            />
+          <motion.div
+            key="drawer-panel"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="band-ink fixed inset-0 top-16 z-40 flex flex-col overflow-y-auto"
+          >
+            <div className="px-5 pt-6 pb-3 flex items-center justify-between">
+              <span className="cond text-[22px] text-white/60">ALTAMASH.</span>
+              <button
+                onClick={() => setDrawerOpen(false)}
+                className="w-10 h-10 flex items-center justify-center text-white/70"
+                aria-label="Close menu"
+              >
+                <X size={20} />
+              </button>
+            </div>
 
-            {/* Drawer panel — slides from left */}
-            <motion.div
-              key="drawer-panel"
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[80vw] glass-md border-r border-white/15 shadow-panel flex flex-col"
-            >
-              {/* Drawer header */}
-              <div className="flex items-center justify-between px-6 pt-7 pb-4">
-                <span className="font-heading font-bold text-white text-lg tracking-widest uppercase">
-                  ALTAMASH.
-                </span>
-                <button
-                  onClick={() => setDrawerOpen(false)}
-                  className="w-9 h-9 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-white/60 hover:text-white hover:bg-white/20 transition-all"
-                  aria-label="Close menu"
+            <nav className="flex flex-col px-5 flex-1">
+              {navLinks.map(({ label, to, icon: Icon }, i) => (
+                <motion.div
+                  key={to}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.25, delay: 0.04 + i * 0.04 }}
+                  className="border-t border-white/15"
                 >
-                  <X size={16} />
-                </button>
-              </div>
-
-              {/* Divider */}
-              <div className="h-px bg-white/10 mx-6" />
-
-              {/* Nav links */}
-              <nav className="flex flex-col gap-1 px-4 py-5 flex-1">
-                {navLinks.map(({ label, to, icon: Icon }, i) => (
-                  <motion.div
-                    key={to}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.25, delay: 0.08 + i * 0.04 }}
+                  <NavLink
+                    to={to}
+                    end={to === '/'}
+                    className={({ isActive }) =>
+                      cn(
+                        'flex items-center justify-between py-4',
+                        isActive ? 'text-cyan' : 'text-white',
+                      )
+                    }
                   >
-                    <NavLink
-                      to={to}
-                      end={to === '/'}
-                      className={({ isActive }) =>
-                        cn(
-                          'flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group',
-                          isActive
-                            ? 'bg-primary/15 text-white border border-primary/25'
-                            : 'text-white/65 hover:text-white hover:bg-white/8 border border-transparent',
-                        )
-                      }
-                    >
-                      <Icon size={18} className="shrink-0 group-hover:text-primary transition-colors" />
-                      <span className="font-heading font-semibold text-sm tracking-wide">
-                        {label}
-                      </span>
-                    </NavLink>
-                  </motion.div>
-                ))}
-              </nav>
+                    <span className="cond text-[44px]">{label}</span>
+                    <Icon size={20} className="opacity-50" />
+                  </NavLink>
+                </motion.div>
+              ))}
+            </nav>
 
-              {/* Bottom CTA */}
-              <div className="px-6 pb-8">
-                <div className="h-px bg-white/10 mb-5" />
-                <NavLink
-                  to="/contact"
-                  className="btn-primary w-full justify-center text-xs py-3"
-                >
-                  Book a Call
-                  <ArrowUpRight size={14} />
-                </NavLink>
-                <p className="text-center text-white/25 text-[10px] font-body mt-4 tracking-wide">
-                  Influencer Marketing Expert
-                </p>
-              </div>
-            </motion.div>
-          </>
+            <div className="px-5 pb-10 pt-6">
+              <NavLink
+                to="/contact"
+                className="flex items-center justify-center gap-2 bg-cyan text-ink semi text-[16px] py-4"
+              >
+                Book a Call
+                <ArrowUpRight size={16} strokeWidth={2.5} />
+              </NavLink>
+              <p className="text-center text-white/60 text-[13px] mt-4">
+                Influencer Marketing Expert
+              </p>
+            </div>
+          </motion.div>
         )}
       </AnimatePresence>
     </>

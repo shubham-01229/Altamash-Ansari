@@ -1,28 +1,28 @@
 // src/components/ui/FloatingPanel.jsx
-// Signature 3-layer stacked glass panel — GPU optimized
+// Stacked felt panel (two offset layers behind a front panel), green-room palette.
 
 import { cn } from '../../utils/cn'
 
 export default function FloatingPanel({ children, className }) {
   return (
     <div className={cn('relative w-full', className)}>
-      {/* Back layer 3 — furthest */}
+      {/* Back layer 2 — furthest */}
       <div
         className="absolute inset-0 rounded-4xl"
         style={{
-          transform: 'scale(0.88) translateY(28px)',
-          background: 'rgba(0,188,235,0.06)',
-          border: '1px solid rgba(255,255,255,0.08)',
+          transform: 'scale(0.9) translateY(26px)',
+          background: 'rgba(227,207,158,0.025)',
+          border: '1px solid rgba(227,207,158,0.08)',
           zIndex: 1,
         }}
       />
-      {/* Back layer 2 */}
+      {/* Back layer 1 */}
       <div
         className="absolute inset-0 rounded-4xl"
         style={{
-          transform: 'scale(0.94) translateY(14px)',
-          background: 'rgba(0,188,235,0.08)',
-          border: '1px solid rgba(255,255,255,0.10)',
+          transform: 'scale(0.95) translateY(13px)',
+          background: 'rgba(227,207,158,0.035)',
+          border: '1px solid rgba(227,207,158,0.11)',
           zIndex: 2,
         }}
       />
@@ -30,22 +30,12 @@ export default function FloatingPanel({ children, className }) {
       <div
         className="relative rounded-4xl overflow-hidden"
         style={{
-          background:
-            'linear-gradient(135deg, #0D2444 0%, #0A1F3D 55%, #071527 100%)',
-          border: '1px solid rgba(255,255,255,0.10)',
-          boxShadow:
-            '0 32px 80px rgba(0,10,30,0.70), 0 0 0 1px rgba(0,188,235,0.12)',
+          background: 'linear-gradient(180deg, #16352A 0%, #10291F 60%, #0B1F19 100%)',
+          border: '1px solid rgba(227,207,158,0.16)',
+          boxShadow: '0 40px 80px -30px rgba(0,0,0,0.65)',
           zIndex: 3,
         }}
       >
-        {/* Glass top highlight */}
-        <div
-          className="absolute top-0 left-0 right-0 h-px pointer-events-none"
-          style={{
-            background:
-              'linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent)',
-          }}
-        />
         {children}
       </div>
     </div>

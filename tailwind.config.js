@@ -1,4 +1,18 @@
 /** @type {import('tailwindcss').Config} */
+//
+// "Signal" — poster-loud, creator-first.
+// The colour is the cyan from Altamash's own logo, used as big flat fields,
+// with ink and paper. The creators' videos supply everything else.
+//
+// Every page section is a "band" (.band-paper / .band-ink / .band-cyan in index.css).
+// A band sets three CSS variables, and the old token names follow them:
+//   white      -> the band's foreground   (text-white/70 = 70% of the band's text colour)
+//   primary    -> the band's accent       (deep cyan on paper, cyan on ink, ink on cyan)
+//   navy / navy-mid / navy-light -> the band's background / panel colours
+//   deep-teal  -> the band's background (used as text on accent buttons)
+// Fixed colours that never change: ink, paper, cyan, snow.
+const v = (name) => `rgb(var(--${name}) / <alpha-value>)`
+
 export default {
   content: [
     "./index.html",
@@ -7,24 +21,32 @@ export default {
   theme: {
     extend: {
       colors: {
-        'primary':    '#00BCEB',   // cyan accent — stays bright
-        'ocean':      '#1A6FA8',   // mid-blue
-        'deep-teal':  '#0A2540',   // dark navy
-        'ice-cyan':   '#B5E8FA',   // soft cyan text
-        'cloud':      '#E8F4FF',   // near-white on dark
-        'navy':       '#071527',   // deepest bg
-        'navy-mid':   '#0D2340',   // panel bg
-        'navy-light': '#122D52',   // card bg
+        'white':      v('fg'),
+        'primary':    v('accent'),
+        'ice-cyan':   v('accent'),
+        'ocean':      v('accent'),
+        'cloud':      v('fg'),
+        'deep-teal':  v('bg'),
+        'navy':       v('bg'),
+        'navy-mid':   v('bg2'),
+        'navy-light': v('bg2'),
+
+        'ink':        '#0E0E0C',
+        'paper':      '#F1F0EA',
+        'cyan':       '#00BCEB',
+        'cyan-deep':  '#006F9E',
+        'snow':       '#FFFFFF',   // text over photos and video
       },
       fontFamily: {
-        heading: ['Space Grotesk', 'sans-serif'],
-        body:    ['Inter', 'sans-serif'],
+        heading: ['Archivo', 'system-ui', 'sans-serif'],
+        body:    ['Archivo', 'system-ui', 'sans-serif'],
+        display: ['Archivo', 'system-ui', 'sans-serif'],
       },
       borderRadius: {
-        '2xl': '16px',
-        '3xl': '24px',
-        '4xl': '32px',
-        '5xl': '40px',
+        '2xl': '10px',
+        '3xl': '12px',
+        '4xl': '14px',
+        '5xl': '16px',
       },
       backdropBlur: {
         xs: '2px',
@@ -34,16 +56,10 @@ export default {
         '2xl': '40px',
       },
       boxShadow: {
-        'glass':  '0 8px 32px rgba(0,15,40,0.40)',
-        'panel':  '0 32px 80px rgba(0,10,30,0.70)',
-        'card':   '0 4px 24px rgba(0,15,40,0.30)',
-        'glow':   '0 0 48px rgba(0,188,235,0.25)',
-      },
-      backgroundImage: {
-        'gradient-page':  'linear-gradient(135deg, #071527 0%, #0B1F3A 50%, #0E2D52 100%)',
-        'gradient-hero':  'linear-gradient(135deg, #0D2444 0%, #0A1F3D 55%, #071527 100%)',
-        'gradient-dark':  'linear-gradient(135deg, #0A1F3D 0%, #071527 100%)',
-        'gradient-light': 'linear-gradient(135deg, #122D52 0%, #0D2444 100%)',
+        'glass':  'none',
+        'panel':  '0 30px 60px -30px rgba(0,0,0,0.45)',
+        'card':   'none',
+        'glow':   'none',
       },
       animation: {
         'float':    'float 6s ease-in-out infinite',
@@ -73,4 +89,3 @@ export default {
   },
   plugins: [],
 }
-
