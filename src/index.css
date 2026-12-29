@@ -291,7 +291,7 @@ select:focus-visible {
   50%       { opacity: 1;   transform: translateY(6px); }
 }
 
-/* ─── Reduced motion: marquees stop, everything else is instant ─── */
+/* ─── Reduced motion: everything else is instant ─── */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -301,11 +301,10 @@ select:focus-visible {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  /* Marquees hold still: one row, no duplicate copy */
+  /* The creator and "Let's Collaborate" marquees keep running (client's
+     choice); they still pause on hover. */
   .marquee-track {
-    animation: none !important;
-  }
-  .marquee-track > [aria-hidden="true"] {
-    display: none;
+    animation-duration: var(--marquee-duration, 40s) !important;
+    animation-iteration-count: infinite !important;
   }
 }
