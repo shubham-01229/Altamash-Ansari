@@ -19,6 +19,8 @@ import PrimaryButton from '../components/ui/PrimaryButton'
 import SectionHeading from '../components/ui/SectionHeading'
 import { fadeUp, staggerContainer } from '../hooks/useScrollReveal'
 import { allVideos } from '../data/media'
+import { hasVideo } from '../utils/videoLink'
+import VideoThumbnail from '../components/ui/VideoThumbnail'
 import altamashImg from '../assets/altamash.png'
 import logoImg from '../assets/logo.png'
 
@@ -98,14 +100,11 @@ function FeaturedCampaignCard({ project, index }) {
         <GlassCard hover className="h-full flex flex-col gap-4">
           {/* Static Video Thumbnail — no autoplay */}
           <div className="aspect-[3/4] rounded-2xl overflow-hidden relative bg-navy">
-            {project.videoSrc ? (
+            {hasVideo(project) ? (
               <>
-                <video
-                  src={project.videoSrc}
-                  muted
-                  playsInline
-                  preload="metadata"
-                  className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                <VideoThumbnail
+                  video={project}
+                  className="transition-transform duration-500 group-hover:scale-105"
                 />
                 {/* Gradient overlay */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />

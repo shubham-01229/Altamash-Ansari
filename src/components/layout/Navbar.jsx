@@ -45,7 +45,8 @@ export default function Navbar() {
         animate={{ y: 0,   opacity: 1 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         className={cn(
-          'fixed top-5 left-1/2 -translate-x-1/2 z-50',
+          // Centred with margins, not -translate-x-1/2: framer-motion's transform would override that class
+          'fixed top-5 inset-x-0 mx-auto z-50',
           'transition-all duration-500',
           // Mobile: just the hamburger, no bar
           'md:w-[calc(100%-32px)] md:max-w-5xl md:px-5 md:py-3 md:rounded-full',

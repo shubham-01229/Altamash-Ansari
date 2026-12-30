@@ -2,11 +2,13 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  Play, Pause, X, Volume2, VolumeX,
+  Play, X,
   ChevronLeft, ChevronRight,
   Instagram,
 } from 'lucide-react'
 import GlassCard from '../components/ui/GlassCard'
+import VideoThumbnail from '../components/ui/VideoThumbnail'
+import { parseVideoLink, embedUrl } from '../utils/videoLink'
 import SectionHeading from '../components/ui/SectionHeading'
 import PrimaryButton from '../components/ui/PrimaryButton'
 import { fadeUp, staggerContainer } from '../hooks/useScrollReveal'
@@ -164,20 +166,8 @@ function CylinderCarousel({ videos }) {
   )
 }
 
-/* Single card on the cylinder surface — muted preview only */
+/* Single card on the cylinder surface — thumbnail preview only */
 function CylinderCard({ video, angle, radius, isActive, onClick }) {
-  const videoRef = useRef(null)
-
-  useEffect(() => {
-    if (!videoRef.current) return
-    if (isActive) {
-      videoRef.current.currentTime = 0
-      videoRef.current.play().catch(() => { })
-    } else {
-      videoRef.current.pause()
-    }
-  }, [isActive])
-
   return (
     <div
       className="absolute left-1/2 top-1/2 cursor-pointer"
@@ -201,15 +191,7 @@ function CylinderCard({ video, angle, radius, isActive, onClick }) {
             : 'border-white/15 hover:border-white/30',
         )}
       >
-        <video
-          ref={videoRef}
-          src={video.videoSrc}
-          muted
-          playsInline
-          loop
-          preload="none"
-          className="w-full h-full object-cover object-top"
-        />
+        <VideoThumbnail video={video} />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
 
         {/* Creator name */}
@@ -236,12 +218,9 @@ function VideoCard({ video, onPlay }) {
       <GlassCard className="p-0 overflow-hidden h-full flex flex-col hover:border-white/30 transition-all duration-300">
         {/* 3:4 Static Thumbnail */}
         <div className="relative overflow-hidden bg-navy shrink-0 aspect-[3/4]">
-          <video
-            src={video.videoSrc}
-            muted
-            playsInline
-            preload="metadata"
-            className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+          <VideoThumbnail
+            video={video}
+            className="transition-transform duration-500 group-hover:scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
 
@@ -290,133 +269,18 @@ function VideoCard({ video, onPlay }) {
    FULL VIDEO PLAYER MODAL — auto-plays on open, fixed audio bug
    ═══════════════════════════════════════════════════ */
 function VideoModal({ video, onClose, onPrev, onNext, hasPrev, hasNext }) {
-  const videoRef = useRef(null)
-  const [playing, setPlaying] = useState(false)
-  const [muted, setMuted] = useState(false)
-  const [progress, setProgress] = useState(0)
-  const [duration, setDuration] = useState(0)
-  const [skipAnim, setSkipAnim] = useState(null) // 'left' | 'right' | null
-  const lastTapRef = useRef({ time: 0, side: null })
-  const scrubbing = useRef(false)
-
-  // Auto-play on open / video change — fixed cleanup (no src removal)
-  useEffect(() => {
-    setPlaying(false)
-    setProgress(0)
-    setDuration(0)
-    setMuted(false)
-
-    const vid = videoRef.current
-    if (!vid) return
-
-    // Small delay to let React update the src prop first
-    const timer = setTimeout(() => {
-      vid.play()
-        .then(() => setPlaying(true))
-        .catch(() => {})
-    }, 150)
-
-    return () => {
-      clearTimeout(timer)
-      if (vid) {
-        vid.pause()
-        vid.currentTime = 0
-      }
-    }
-  }, [video.id])
+  // Play/pause, seeking and sound are handled by Google Drive's own player inside the iframe
+  const parsed = parseVideoLink(video.videoLink)
 
   useEffect(() => {
     const handler = (e) => {
       if (e.key === 'Escape') onClose()
       if (e.key === 'ArrowRight' && hasNext) onNext()
       if (e.key === 'ArrowLeft' && hasPrev) onPrev()
-      if (e.key === ' ') {
-        e.preventDefault()
-        togglePlay()
-      }
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [hasPrev, hasNext, playing])
-
-  const togglePlay = () => {
-    if (!videoRef.current) return
-    if (playing) {
-      videoRef.current.pause()
-      setPlaying(false)
-    } else {
-      videoRef.current.play().catch(() => { })
-      setPlaying(true)
-    }
-  }
-
-  const handleTimeUpdate = () => {
-    if (!videoRef.current) return
-    const p = (videoRef.current.currentTime / videoRef.current.duration) * 100
-    setProgress(isNaN(p) ? 0 : p)
-  }
-
-  const seek = (e) => {
-    const bar = e.currentTarget.getBoundingClientRect()
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX
-    const pct = Math.max(0, Math.min(1, (clientX - bar.left) / bar.width))
-    if (videoRef.current) {
-      videoRef.current.currentTime = pct * videoRef.current.duration
-    }
-  }
-
-  // Touch scrub on progress bar
-  const handleBarTouchStart = (e) => {
-    scrubbing.current = true
-    seek(e)
-  }
-  const handleBarTouchMove = (e) => {
-    if (scrubbing.current) seek(e)
-  }
-  const handleBarTouchEnd = () => {
-    scrubbing.current = false
-  }
-
-  // Double-tap to skip 5s
-  const handleVideoTap = (e) => {
-    e.stopPropagation()
-    const vid = videoRef.current
-    if (!vid) return
-
-    const rect = e.currentTarget.getBoundingClientRect()
-    const clientX = e.touches ? e.changedTouches[0].clientX : e.clientX
-    const tapX = clientX - rect.left
-    const side = tapX < rect.width / 2 ? 'left' : 'right'
-    const now = Date.now()
-
-    if (now - lastTapRef.current.time < 350 && lastTapRef.current.side === side) {
-      // Double tap detected
-      if (side === 'left') {
-        vid.currentTime = Math.max(0, vid.currentTime - 5)
-        setSkipAnim('left')
-      } else {
-        vid.currentTime = Math.min(vid.duration, vid.currentTime + 5)
-        setSkipAnim('right')
-      }
-      setTimeout(() => setSkipAnim(null), 600)
-      lastTapRef.current = { time: 0, side: null }
-    } else {
-      lastTapRef.current = { time: now, side }
-      // Single tap = toggle play (with delay to detect double tap)
-      setTimeout(() => {
-        if (lastTapRef.current.time === now) {
-          togglePlay()
-        }
-      }, 350)
-    }
-  }
-
-  const formatTime = (s) => {
-    if (!s || isNaN(s)) return '0:00'
-    const m = Math.floor(s / 60)
-    const sec = Math.floor(s % 60)
-    return `${m}:${sec.toString().padStart(2, '0')}`
-  }
+  }, [hasPrev, hasNext, onClose, onNext, onPrev])
 
   const isVertical = video.aspectRatio === '9:16'
 
@@ -470,83 +334,16 @@ function VideoModal({ video, onClose, onPrev, onNext, hasPrev, hasNext }) {
             isVertical ? 'aspect-[3/4] max-h-[75vh]' : 'aspect-video',
           )}
         >
-          <video
-            ref={videoRef}
-            src={video.videoSrc}
-            muted={muted}
-            playsInline
-            preload="auto"
-            className="w-full h-full object-contain"
-            onTimeUpdate={handleTimeUpdate}
-            onLoadedMetadata={() => {
-              if (videoRef.current) setDuration(videoRef.current.duration)
-            }}
-            onEnded={() => setPlaying(false)}
-          />
-
-          {/* Double-tap zones overlay */}
-          <div
-            className="absolute inset-0 z-10 flex"
-            onClick={handleVideoTap}
-            onTouchEnd={handleVideoTap}
-          >
-            {/* Left half — skip back */}
-            <div className="w-1/2 h-full flex items-center justify-center">
-              {skipAnim === 'left' && (
-                <div className="animate-ping text-white/80 font-heading font-bold text-sm bg-black/40 rounded-full px-3 py-1.5">
-                  -5s
-                </div>
-              )}
-            </div>
-            {/* Right half — skip forward */}
-            <div className="w-1/2 h-full flex items-center justify-center">
-              {skipAnim === 'right' && (
-                <div className="animate-ping text-white/80 font-heading font-bold text-sm bg-black/40 rounded-full px-3 py-1.5">
-                  +5s
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4">
-            <div
-              className="w-full h-2 bg-white/20 rounded-full mb-3 cursor-pointer group/bar touch-none"
-              onClick={seek}
-              onTouchStart={handleBarTouchStart}
-              onTouchMove={handleBarTouchMove}
-              onTouchEnd={handleBarTouchEnd}
-            >
-              <div
-                className="h-full bg-primary rounded-full relative group-hover/bar:h-1.5 transition-all"
-                style={{ width: `${progress}%` }}
-              >
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white shadow-glow opacity-0 group-hover/bar:opacity-100 transition-opacity" />
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <button
-                onClick={togglePlay}
-                className="text-white hover:text-primary transition-colors"
-              >
-                {playing ? (
-                  <Pause size={20} fill="currentColor" />
-                ) : (
-                  <Play size={20} fill="currentColor" />
-                )}
-              </button>
-              <span className="font-mono text-white/60 text-xs">
-                {formatTime(videoRef.current?.currentTime)} /{' '}
-                {formatTime(duration)}
-              </span>
-              <div className="flex-1" />
-              <button
-                onClick={() => setMuted((m) => !m)}
-                className="text-white/60 hover:text-white transition-colors"
-              >
-                {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
-              </button>
-            </div>
-          </div>
+          {parsed && (
+            <iframe
+              key={parsed.id}
+              src={embedUrl(parsed)}
+              title={video.title}
+              allow="autoplay; encrypted-media; fullscreen"
+              allowFullScreen
+              className="w-full h-full border-0"
+            />
+          )}
 
           <button
             onClick={onClose}
@@ -575,7 +372,7 @@ function VideoModal({ video, onClose, onPrev, onNext, hasPrev, hasNext }) {
         </div>
 
         <p className="text-center text-white/25 text-[10px] font-body mt-2 tracking-wide hidden sm:block">
-          ← → to navigate · Space to play/pause · Esc to close
+          ← → to navigate · Esc to close
         </p>
       </motion.div>
     </motion.div>

@@ -1,12 +1,6 @@
 // src/data/portfolio.js
 // Real campaign data from Altamash Ansari's work
-
-import videoZayn   from '../assets/Zayn round 2 hell.mp4'
-import videoNazim  from '../assets/Nazim Ahmed.mp4'
-import videoFaisu  from '../assets/faisu flipklart brand reel pakg v3.mp4'
-import videoJannat from '../assets/jannat zubair OZ 2.mp4'
-import videoElvish from '../assets/elvsh.mp4'
-import videoShivam from '../assets/Shivam Malik_.mp4'
+// (Not used by any page right now. `videoLink` works the same as in media.js.)
 
 export const portfolioProjects = [
   {
@@ -20,7 +14,7 @@ export const portfolioProjects = [
     creatorsInvolved: 'Zayn',
     instagramHandle: 'round2hell',
     outcome: 'Campaign successfully delivered as part of Offerzone\'s creator marketing push.',
-    videoSrc: videoZayn,
+    videoLink: 'https://drive.google.com/file/d/1IkK4zKZ7EMNvuSw5s-X-34KxYJKgLAIU/view', // Zayn round 2 hell.mp4
     tags: ['Creator Collab', 'Offerzone'],
     featured: true,
   },
@@ -35,7 +29,7 @@ export const portfolioProjects = [
     creatorsInvolved: 'Nazim Ahmed',
     instagramHandle: 'nazim4hmed',
     outcome: 'Delivered seamless creator collaboration with strong audience alignment.',
-    videoSrc: videoNazim,
+    videoLink: 'https://drive.google.com/file/d/1kkYhRqfOVUKO5bl4wsOZLd8KoqM-PLfa/view', // Nazim Ahmed.mp4
     tags: ['Creator Collab', 'Offerzone'],
     featured: true,
   },
@@ -50,7 +44,7 @@ export const portfolioProjects = [
     creatorsInvolved: 'Faisu (Mr. Faisu)',
     instagramHandle: 'mr_faisu_07',
     outcome: 'Premium brand collaboration successfully delivered for Flipkart campaign.',
-    videoSrc: videoFaisu,
+    videoLink: 'https://drive.google.com/file/d/1WM3j2gsnkTb9BHCDCs-B7C5mnmGM1lqW/view', // faisu flipklart brand reel pakg v3.mp4
     tags: ['Brand Partnership', 'Flipkart'],
     featured: true,
   },
@@ -65,7 +59,7 @@ export const portfolioProjects = [
     creatorsInvolved: 'Jannat Zubair',
     instagramHandle: 'jannatzubair29',
     outcome: 'Highest-reach campaign in Offerzone\'s influencer marketing portfolio.',
-    videoSrc: videoJannat,
+    videoLink: 'https://drive.google.com/file/d/1fubiYC7c10n2zAc0sBIQrz-u2fe2EuHz/view', // jannat zubair OZ 2.mp4
     tags: ['Mega Creator', 'Offerzone'],
     featured: false,
   },
@@ -80,7 +74,7 @@ export const portfolioProjects = [
     creatorsInvolved: 'Elvish Yadav',
     instagramHandle: 'elvish_yadav',
     outcome: 'Successfully executed high-engagement influencer activation.',
-    videoSrc: videoElvish,
+    videoLink: 'https://drive.google.com/file/d/1zUj__Q8uI842IrNMwHx4N1-pQVNypkSq/view', // elvsh.mp4
     tags: ['Top Creator', 'Offerzone'],
     featured: false,
   },
@@ -95,7 +89,7 @@ export const portfolioProjects = [
     creatorsInvolved: 'Shivam Malik',
     instagramHandle: 'shivammalik09',
     outcome: 'Effective content-led influencer collaboration.',
-    videoSrc: videoShivam,
+    videoLink: 'https://drive.google.com/file/d/1Ao18LWQD98sKoTjFZqvTWPIDLwb9_-as/view', // Shivam Malik_.mp4
     tags: ['Creator Collab', 'Content Strategy'],
     featured: false,
   },
