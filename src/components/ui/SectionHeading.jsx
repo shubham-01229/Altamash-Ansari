@@ -1,59 +1,75 @@
 // src/components/ui/SectionHeading.jsx
 import { motion } from 'framer-motion'
 import { cn } from '../../utils/cn'
-import { fadeIn } from '../../hooks/useScrollReveal'
+import { fadeUp } from '../../hooks/useScrollReveal'
 
 /**
- * SectionHeading — a big condensed headline with the subtitle set beside it,
- * not stacked under it. The overline becomes a sticker.
- * overline: string
- * heading:  string — main H2
- * subtitle: string — optional
- * align: 'left' | 'center'
- * size: 'lg' | 'md'
+ * SectionHeading — editorial style section header
+ * overline: string — small uppercase label above heading
+ * heading: string  — main H2 or H3
+ * subtitle: string — optional body text below
+ * align: 'left' | 'center' | 'right'
+ * light: boolean   — light colour variant (for light backgrounds)
  */
 export default function SectionHeading({
   overline,
   heading,
   subtitle,
   align = 'left',
-  size = 'lg',
+  light = false,
   className,
 }) {
-  const centered = align === 'center'
-  const headingSize =
-    size === 'lg'
-      ? 'text-[clamp(3rem,8.5vw,7.5rem)]'
-      : 'text-[clamp(2.5rem,5.5vw,4.75rem)]'
+  const alignClass = {
+    left:   'text-left  items-start',
+    center: 'text-center items-center',
+    right:  'text-right  items-end',
+  }[align]
 
   return (
     <motion.div
-      className={cn(
-        centered
-          ? 'flex flex-col items-center text-center gap-5'
-          : 'grid gap-5 md:grid-cols-12 md:gap-8 items-end',
-        className,
-      )}
+      className={cn('flex flex-col gap-3', alignClass, className)}
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, margin: '-60px' }}
-      variants={fadeIn}
     >
-      <div className={cn(!centered && (subtitle ? 'md:col-span-8' : 'md:col-span-12'))}>
-        {overline && <span className="section-overline mb-5 -rotate-2">{overline}</span>}
-        <h2 className={cn('text-white', headingSize)}>{heading}</h2>
-      </div>
+      {overline && (
+        <motion.span
+          variants={fadeUp}
+          custom={0}
+          className={cn(
+            'font-heading font-semibold text-xs tracking-[0.15em] uppercase',
+            light ? 'text-ocean' : 'text-ice-cyan/90',
+          )}
+        >
+          {overline}
+        </motion.span>
+      )}
+
+      <motion.h2
+        variants={fadeUp}
+        custom={0.08}
+        className={cn(
+          'font-heading font-bold leading-tight',
+          'text-3xl md:text-4xl lg:text-5xl',
+          light ? 'text-deep-teal' : 'text-white',
+        )}
+      >
+        {heading}
+      </motion.h2>
 
       {subtitle && (
-        <p
+        <motion.p
+          variants={fadeUp}
+          custom={0.16}
           className={cn(
-            'text-white/75 text-base md:text-[17px] leading-snug',
-            centered ? 'max-w-xl' : 'md:col-span-4 max-w-sm md:pb-2',
+            'font-body text-sm md:text-base leading-relaxed max-w-xl',
+            light ? 'text-deep-teal/70' : 'text-white/65',
           )}
         >
           {subtitle}
-        </p>
+        </motion.p>
       )}
     </motion.div>
   )
 }
+

@@ -2,7 +2,7 @@
 // Lightweight Framer Motion variants for scroll-triggered animations
 
 export const fadeUp = {
-  hidden: { opacity: 0, y: 12 },
+  hidden: { opacity: 0, y: 20 },
   visible: (delay = 0) => ({
     opacity: 1,
     y: 0,

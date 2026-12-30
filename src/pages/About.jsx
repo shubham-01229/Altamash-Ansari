@@ -14,9 +14,10 @@ import {
   Sparkles,
 } from 'lucide-react'
 import altamashImg from '../assets/altamash.png'
+import GlassCard from '../components/ui/GlassCard'
 import SectionHeading from '../components/ui/SectionHeading'
 import PrimaryButton from '../components/ui/PrimaryButton'
-import { fadeUp, fadeIn, staggerContainer } from '../hooks/useScrollReveal'
+import { fadeUp, staggerContainer, slideInLeft, slideInRight } from '../hooks/useScrollReveal'
 import { cn } from '../utils/cn'
 
 const expertise = [
@@ -70,256 +71,289 @@ const approachSteps = [
   'Analyze full-funnel post-campaign metrics to extract actionable insights for iterative growth',
 ]
 
-const wrap = 'max-w-[1400px] mx-auto px-5 md:px-8'
-
 export default function About() {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen pt-28 pb-24">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-24">
 
-      {/* ── 1. HERO + PORTRAIT ── */}
-      <section className="band-paper pt-16 md:pt-[72px]">
-        <div className={cn(wrap, 'pt-12 md:pt-16 pb-16 md:pb-24 grid lg:grid-cols-12 gap-10 lg:gap-12 items-end')}>
-          <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={staggerContainer}
-            className="lg:col-span-7"
-          >
-            <motion.span variants={fadeIn} custom={0} className="section-overline -rotate-2 mb-6">
-              About Altamash
-            </motion.span>
-            <motion.h1
-              variants={fadeUp}
-              custom={0.08}
-              className="text-white mb-8"
-              style={{ fontSize: 'clamp(64px, 10vw, 168px)' }}
-            >
-              Where Strategy<br className="hidden sm:inline" /> Meets Influence.
-            </motion.h1>
-            <motion.p
-              variants={fadeIn}
-              custom={0.2}
-              className="text-white text-xl md:text-2xl leading-snug max-w-2xl font-medium"
-            >
-              Influencer Marketing Expert with 4+ years of building creator ecosystems, driving high-ROI campaigns, and turning digital attention into measurable commercial growth.
-            </motion.p>
-          </motion.div>
-
-          {/* Portrait on a cyan block */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
-            className="lg:col-span-5"
-          >
-            <div className="relative aspect-[4/5] bg-cyan overflow-hidden">
-              <img
-                src={altamashImg}
-                alt="Altamash Ansari — Influencer Marketing Expert"
-                className="absolute inset-x-0 bottom-0 w-full h-[96%] object-contain object-bottom select-none"
-                draggable={false}
-              />
-              {/* Name badge */}
-              <div className="absolute left-4 bottom-4 rotate-[-3deg]">
-                <div className="sticker sticker-ink text-[14px] px-4 py-2.5 gap-2.5">
-                  <span>Altamash Ansari</span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-cyan" />
-                  <span>IME</span>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ── 2. INTRO ── */}
-      <section className="band-paper">
-        <div className={cn(wrap, 'pb-20 md:pb-28')}>
+        {/* ── 1. HERO HEADER ── */}
+        <section className="text-center">
           <motion.div
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: '-60px' }}
             variants={staggerContainer}
-            className="border-t-2 border-white pt-10 grid md:grid-cols-12 gap-8 md:gap-12"
+            className="max-w-3xl mx-auto flex flex-col items-center"
           >
-            <motion.p variants={fadeUp} custom={0} className="md:col-span-7 text-white text-[22px] md:text-[28px] leading-[1.25]">
-              I'm <strong className="text-white font-semibold">Altamash Ansari</strong> — an Influencer Marketing Expert with over 4 years of hands-on experience bridging the gap between ambitious brands and trusted digital creators. My focus is on turning creator collaborations from unpredictable expenses into predictable, high-performing revenue drivers.
+            <motion.span
+              variants={fadeUp}
+              custom={0}
+              className="section-overline block mb-3"
+            >
+              About Altamash
+            </motion.span>
+            <motion.h1
+              variants={fadeUp}
+              custom={0.1}
+              className="font-heading font-bold text-white text-4xl sm:text-5xl md:text-6xl leading-[1.1] mb-6 tracking-tight"
+            >
+              Where Strategy<br className="hidden sm:inline" /> Meets Influence.
+            </motion.h1>
+            <motion.p
+              variants={fadeUp}
+              custom={0.2}
+              className="font-body text-white/75 text-base sm:text-lg md:text-xl leading-relaxed max-w-2xl mx-auto"
+            >
+              Influencer Marketing Expert with 4+ years of building creator ecosystems, driving high-ROI campaigns, and turning digital attention into measurable commercial growth.
             </motion.p>
-            <motion.div variants={fadeUp} custom={0.08} className="md:col-span-5 space-y-5">
-              <p className="text-white/80 text-[17px] leading-relaxed">
-                In my primary role at <strong className="text-primary font-semibold">Offerzone</strong> — India's largest deals Telegram channel with an audience exceeding <strong className="text-white font-semibold">15M+ subscribers</strong> — I have spearheaded influencer operations, managed multi-tier creator rosters, executed high-velocity deal distributions, and optimized budgets to achieve industry-leading reach and conversion.
-              </p>
-              <p className="text-white/80 text-[17px] leading-relaxed">
-                My philosophy marries data-informed creator discovery with genuine relationship building. I believe sustainable influence isn't bought through transactional shoutouts — it is earned when a brand's narrative integrates seamlessly with a creator's natural voice, delivering tangible impact for both parties.
-              </p>
-              <div className="pt-3 flex flex-wrap gap-3">
-                <PrimaryButton href="/experience" icon={<ArrowUpRight size={16} strokeWidth={2.5} />}>
+          </motion.div>
+        </section>
+
+        {/* ── 2. INTRO SPLIT ── */}
+        <section>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+            {/* Left — 3 paragraphs & action buttons */}
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: '-60px' }}
+              variants={slideInLeft}
+              className="lg:col-span-6 space-y-6"
+            >
+              <div className="space-y-4">
+                <p className="font-body text-white/80 text-base md:text-lg leading-relaxed">
+                  I'm <strong className="text-white font-semibold">Altamash Ansari</strong> — an Influencer Marketing Expert with over 4 years of hands-on experience bridging the gap between ambitious brands and trusted digital creators. My focus is on turning creator collaborations from unpredictable expenses into predictable, high-performing revenue drivers.
+                </p>
+                <p className="font-body text-white/70 text-base leading-relaxed">
+                  In my primary role at <strong className="text-ice-cyan font-semibold">Offerzone</strong> — India's largest deals Telegram channel with an audience exceeding <strong className="text-white font-semibold">15M+ subscribers</strong> — I have spearheaded influencer operations, managed multi-tier creator rosters, executed high-velocity deal distributions, and optimized budgets to achieve industry-leading reach and conversion.
+                </p>
+                <p className="font-body text-white/70 text-base leading-relaxed">
+                  My philosophy marries data-informed creator discovery with genuine relationship building. I believe sustainable influence isn't bought through transactional shoutouts — it is earned when a brand's narrative integrates seamlessly with a creator's natural voice, delivering tangible impact for both parties.
+                </p>
+              </div>
+
+              <div className="pt-2 flex flex-wrap gap-4">
+                <PrimaryButton href="/experience" size="md">
                   View My Experience
                 </PrimaryButton>
-                <PrimaryButton href="/contact" variant="ghost">
+                <PrimaryButton href="/contact" variant="ghost" size="md">
                   Get In Touch
                 </PrimaryButton>
               </div>
             </motion.div>
-          </motion.div>
-        </div>
-      </section>
 
-      {/* ── 3. MARKETING PHILOSOPHY ── */}
-      <section className="band-ink">
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-60px' }}
-          variants={fadeIn}
-          className={cn(wrap, 'py-20 md:py-28')}
-        >
-          <SectionHeading
-            overline="Philosophy"
-            heading="Influence Built on Trust"
-            subtitle="True influence cannot be forced through vanity metrics — it stems from alignment, empathy, and consistency."
-            className="mb-12 md:mb-16"
-          />
-          <div className="grid md:grid-cols-2 gap-8 md:gap-12 border-t-2 border-white pt-10">
-            <p className="text-white text-xl md:text-2xl leading-snug">
-              The modern creator ecosystem is crowded, but genuine attention remains scarce. The most effective campaigns don't rely on generic scripts or disconnected follower counts — they succeed when the right creator communicates an authentic recommendation to an attentive, trusting community.
-            </p>
-            <p className="text-white/75 text-[17px] leading-relaxed">
-              Every collaboration I direct is built around three core pillars:{' '}
-              <strong className="text-primary font-semibold">Authenticity</strong> (preserving the creator's organic tone),{' '}
-              <strong className="text-primary font-semibold">Strategic Fit</strong> (meticulously aligning audience demographics with brand buyer profiles), and{' '}
-              <strong className="text-primary font-semibold">Measurable Impact</strong> (ensuring every rupee spent is tracked against tangible engagement and revenue goals).
-            </p>
+            {/* Right — portrait */}
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: '-60px' }}
+              variants={slideInRight}
+              className="lg:col-span-6"
+            >
+              <div className="relative aspect-[3/4] rounded-3xl overflow-hidden shadow-panel">
+                {/* Ambient glow behind image */}
+                <div
+                  className="absolute inset-0 z-0"
+                  style={{ background: 'linear-gradient(135deg, #0D2444 0%, #0A1F3D 55%, #071527 100%)' }}
+                />
+                {/* Photo */}
+                <img
+                  src={altamashImg}
+                  alt="Altamash Ansari — Influencer Marketing Expert"
+                  className="absolute inset-0 w-full h-full object-contain object-bottom select-none"
+                  style={{
+                    maskImage: 'linear-gradient(to top, transparent 0%, black 8%)',
+                    WebkitMaskImage: 'linear-gradient(to top, transparent 0%, black 8%)',
+                    filter: 'drop-shadow(0 0 32px rgba(0,188,235,0.25))',
+                  }}
+                  draggable={false}
+                />
+                {/* Glass top highlight */}
+                <div
+                  className="absolute top-0 left-0 right-0 h-px pointer-events-none z-10"
+                  style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent)' }}
+                />
+                {/* Name badge overlay */}
+                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-10 whitespace-nowrap">
+                  <div className="glass border border-white/35 rounded-full px-5 py-2 flex items-center gap-2 shadow-glass">
+                    <span className="font-heading font-bold text-white text-sm tracking-wide">Altamash Ansari</span>
+                    <span className="w-1 h-1 rounded-full bg-ice-cyan" />
+                    <span className="font-heading text-white/60 text-xs tracking-widest uppercase">IME</span>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
           </div>
-        </motion.div>
-      </section>
+        </section>
 
-      {/* ── 4. EXPERTISE GRID ── */}
-      <section className="band-paper">
-        <div className={cn(wrap, 'py-20 md:py-28')}>
+        {/* ── 3. MARKETING PHILOSOPHY ── */}
+        <section>
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-60px' }}
+            variants={fadeUp}
+          >
+            <GlassCard variant="featured" className="border-white/30">
+              <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-12 items-center">
+                <div className="lg:col-span-2">
+                  <SectionHeading
+                    overline="Philosophy"
+                    heading="Influence Built on Trust"
+                    subtitle="True influence cannot be forced through vanity metrics — it stems from alignment, empathy, and consistency."
+                  />
+                </div>
+                <div className="lg:col-span-3 space-y-4">
+                  <p className="font-body text-white/80 text-base leading-relaxed">
+                    The modern creator ecosystem is crowded, but genuine attention remains scarce. The most effective campaigns don't rely on generic scripts or disconnected follower counts — they succeed when the right creator communicates an authentic recommendation to an attentive, trusting community.
+                  </p>
+                  <p className="font-body text-white/70 text-base leading-relaxed">
+                    Every collaboration I direct is built around three core pillars:{' '}
+                    <strong className="text-white font-semibold">Authenticity</strong> (preserving the creator's organic tone),{' '}
+                    <strong className="text-white font-semibold">Strategic Fit</strong> (meticulously aligning audience demographics with brand buyer profiles), and{' '}
+                    <strong className="text-white font-semibold">Measurable Impact</strong> (ensuring every rupee spent is tracked against tangible engagement and revenue goals).
+                  </p>
+                </div>
+              </div>
+            </GlassCard>
+          </motion.div>
+        </section>
+
+        {/* ── 4. EXPERTISE GRID ── */}
+        <section>
           <SectionHeading
             overline="Core Capabilities"
             heading="Areas of Expertise"
             subtitle="A multidisciplinary skill set developed through high-scale campaigns and verified commercial outcomes."
-            className="mb-12 md:mb-16"
+            className="mb-12"
           />
 
           <motion.div
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[2px] bg-white border-2 border-white"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: '-60px' }}
             variants={staggerContainer}
           >
             {expertise.map(({ icon: Icon, label, desc }, i) => (
-              <motion.div
-                key={label}
-                variants={fadeUp}
-                custom={i * 0.04}
-                className="group bg-navy p-6 md:p-7 flex flex-col sm:min-h-[260px] hover:bg-cyan transition-colors duration-200"
-              >
-                <div className="flex items-start justify-between mb-6 sm:mb-10">
-                  <span className="cond text-[26px] text-primary group-hover:text-ink">0{i + 1}</span>
-                  <Icon size={24} strokeWidth={2} className="text-white" />
-                </div>
-                <h3 className="text-white text-[30px] md:text-[34px] mb-3">
-                  {label}
-                </h3>
-                <p className="text-white/70 group-hover:text-ink text-[15px] leading-snug mt-auto">
-                  {desc}
-                </p>
+              <motion.div key={label} variants={fadeUp} custom={i * 0.05}>
+                <GlassCard hover className="h-full flex flex-col justify-between p-6">
+                  <div>
+                    <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center mb-4 text-ice-cyan shadow-sm">
+                      <Icon size={22} />
+                    </div>
+                    <h3 className="font-heading font-bold text-white text-base leading-snug mb-2">
+                      {label}
+                    </h3>
+                    <p className="font-body text-white/65 text-xs sm:text-sm leading-relaxed">
+                      {desc}
+                    </p>
+                  </div>
+                </GlassCard>
               </motion.div>
             ))}
           </motion.div>
-        </div>
-      </section>
+        </section>
 
-      {/* ── 5. PERSONAL APPROACH ── */}
-      <section className="band-cyan">
-        <div className={cn(wrap, 'py-20 md:py-28 grid lg:grid-cols-2 gap-16 lg:gap-12')}>
-          {/* How I Work */}
+        {/* ── 5. PERSONAL APPROACH ── */}
+        <section>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+            {/* How I Work */}
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: '-60px' }}
+              variants={slideInLeft}
+              className="h-full"
+            >
+              <GlassCard variant="lg" className="h-full flex flex-col justify-between">
+                <div>
+                  <SectionHeading
+                    overline="Execution"
+                    heading="How I Work"
+                    className="mb-6"
+                  />
+                  <ul className="space-y-4">
+                    {approachSteps.map((step, idx) => (
+                      <li key={idx} className="flex items-start gap-3.5 font-body text-white/75 text-sm leading-relaxed">
+                        <CheckCircle2 size={18} className="text-ice-cyan shrink-0 mt-0.5" />
+                        <span>{step}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="mt-8 pt-6 border-t border-white/10 flex items-center gap-2 text-white/50 text-xs font-heading uppercase tracking-wider">
+                  <Sparkles size={14} className="text-primary" />
+                  <span>Disciplined • Transparent • Outcome-Driven</span>
+                </div>
+              </GlassCard>
+            </motion.div>
+
+            {/* Beyond Work */}
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: '-60px' }}
+              variants={slideInRight}
+              className="h-full"
+            >
+              <GlassCard variant="lg" className="h-full flex flex-col justify-between">
+                <div>
+                  <SectionHeading
+                    overline="Background"
+                    heading="Beyond Work"
+                    className="mb-6"
+                  />
+                  <div className="space-y-4 font-body text-white/70 text-sm leading-relaxed">
+                    <p>
+                      <strong className="text-white font-medium">Digital Communities & Subcultures:</strong> My fascination with creator marketing began with observing how passionate online groups form around niche topics. Understanding how community dynamics work allows me to craft campaigns that fit naturally into social conversations.
+                    </p>
+                    <p>
+                      <strong className="text-white font-medium">Leadership Under Pressure:</strong> Managing official college fests and leading their digital promotions provided my foundational experience in large-scale logistics, crisis resolution, and aligning diverse teams toward high-stakes deadlines.
+                    </p>
+                    <p>
+                      <strong className="text-white font-medium">Production & Video Craft:</strong> Working hands-on with video editing tools keeps me intimately connected to the mechanics of retention, pacing, and visual hooks — making me a sharper strategist and a more intuitive collaborator for creators.
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-8 pt-6 border-t border-white/10 flex items-center gap-2 text-white/50 text-xs font-heading uppercase tracking-wider">
+                  <Sparkles size={14} className="text-primary" />
+                  <span>Creative Roots • Team Leadership • Practical Craft</span>
+                </div>
+              </GlassCard>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* ── 6. BOTTOM CTA ── */}
+        <section className="text-center">
           <motion.div
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: '-60px' }}
             variants={fadeUp}
-            className="flex flex-col"
           >
-            <SectionHeading overline="Execution" heading="How I Work" size="md" className="mb-8" />
-            <ul className="border-t-2 border-white">
-              {approachSteps.map((step, idx) => (
-                <li key={idx} className="flex items-start gap-4 border-b-2 border-white/25 py-4 text-white text-[17px] leading-snug">
-                  <CheckCircle2 size={20} strokeWidth={2.25} className="shrink-0 mt-0.5" />
-                  <span>{step}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-6 flex items-center gap-2.5 semi text-[14px]">
-              <Sparkles size={15} />
-              <span>Disciplined • Transparent • Outcome-Driven</span>
-            </div>
+            <GlassCard variant="featured" className="max-w-3xl mx-auto border-white/35">
+              <span className="section-overline block mb-3">Ready to Collaborate?</span>
+              <h2 className="font-heading font-bold text-white text-3xl sm:text-4xl md:text-5xl leading-tight mb-4">
+                Let's Create Something<br className="hidden sm:inline" /> Influential Together.
+              </h2>
+              <p className="font-body text-white/70 text-sm md:text-base mb-8 max-w-lg mx-auto leading-relaxed">
+                Whether you are looking to scale an existing creator initiative or build an end-to-end influencer strategy from scratch, I'm ready to help you drive real impact.
+              </p>
+              <div className="flex flex-wrap gap-4 justify-center">
+                <PrimaryButton href="/contact" size="lg" icon={<ArrowUpRight size={18} />}>
+                  Start a Conversation
+                </PrimaryButton>
+                <PrimaryButton href="/portfolio" variant="ghost" size="lg">
+                  View My Work
+                </PrimaryButton>
+              </div>
+            </GlassCard>
           </motion.div>
+        </section>
 
-          {/* Beyond Work */}
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-60px' }}
-            variants={fadeUp}
-            custom={0.08}
-            className="flex flex-col"
-          >
-            <SectionHeading overline="Background" heading="Beyond Work" size="md" className="mb-8" />
-            <div className="border-t-2 border-white text-white text-[17px] leading-relaxed">
-              <p className="border-b-2 border-white/25 py-4">
-                <strong className="font-bold">Digital Communities & Subcultures:</strong> My fascination with creator marketing began with observing how passionate online groups form around niche topics. Understanding how community dynamics work allows me to craft campaigns that fit naturally into social conversations.
-              </p>
-              <p className="border-b-2 border-white/25 py-4">
-                <strong className="font-bold">Leadership Under Pressure:</strong> Managing official college fests and leading their digital promotions provided my foundational experience in large-scale logistics, crisis resolution, and aligning diverse teams toward high-stakes deadlines.
-              </p>
-              <p className="border-b-2 border-white/25 py-4">
-                <strong className="font-bold">Production & Video Craft:</strong> Working hands-on with video editing tools keeps me intimately connected to the mechanics of retention, pacing, and visual hooks — making me a sharper strategist and a more intuitive collaborator for creators.
-              </p>
-            </div>
-            <div className="mt-6 flex items-center gap-2.5 semi text-[14px]">
-              <Sparkles size={15} />
-              <span>Creative Roots • Team Leadership • Practical Craft</span>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ── 6. BOTTOM CTA ── */}
-      <section className="band-ink">
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-60px' }}
-          variants={fadeIn}
-          className={cn(wrap, 'py-20 md:py-28 grid md:grid-cols-12 gap-10 items-end')}
-        >
-          <div className="md:col-span-8">
-            <span className="section-overline -rotate-2 mb-6">Ready to Collaborate?</span>
-            <h2 className="text-white text-[clamp(3rem,8vw,7.5rem)]">
-              Let's Create Something<br className="hidden sm:inline" /> Influential Together.
-            </h2>
-          </div>
-          <div className="md:col-span-4">
-            <p className="text-white/80 text-lg leading-snug mb-7">
-              Whether you are looking to scale an existing creator initiative or build an end-to-end influencer strategy from scratch, I'm ready to help you drive real impact.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <PrimaryButton href="/contact" icon={<ArrowUpRight size={16} strokeWidth={2.5} />}>
-                Start a Conversation
-              </PrimaryButton>
-              <PrimaryButton href="/portfolio" variant="ghost">
-                View My Work
-              </PrimaryButton>
-            </div>
-          </div>
-        </motion.div>
-      </section>
-
+      </div>
     </div>
   )
 }
